@@ -22,24 +22,31 @@ tmp="$(mktemp -d)"
 chmod 700 "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 
-: > "$tmp/env"
-if [ -f .env ]; then
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line%$'\r'}"
-    case "$line" in '' | '#'*) continue ;; esac
-    value="${line#*=}"
-    value="${value%\"}"; value="${value#\"}"
-    value="${value%\'}"; value="${value#\'}"
-    [ "${#value}" -ge 8 ] || continue
-    if grep -qF -- "$value" .env.example .env.demo 2>/dev/null; then continue; fi
-    printf '%s\n' "$value" >> "$tmp/env"
-  done < .env
-fi
+# A linked worktree has no .env or private/ of its own: also read them from the
+# main checkout so the guard is just as strict there.
+main_root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+config_dirs=("$root")
+[ "$main_root" != "$root" ] && config_dirs+=("$main_root")
 
+: > "$tmp/env"
 : > "$tmp/deny"
-if [ -f private/denylist.txt ]; then
-  grep -vE '^[[:space:]]*(#|$)' private/denylist.txt | sed 's/[[:space:]]*$//' | grep -v '^$' > "$tmp/deny" || true
-fi
+for dir in "${config_dirs[@]}"; do
+  if [ -f "$dir/.env" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%$'\r'}"
+      case "$line" in '' | '#'*) continue ;; esac
+      value="${line#*=}"
+      value="${value%\"}"; value="${value#\"}"
+      value="${value%\'}"; value="${value#\'}"
+      [ "${#value}" -ge 8 ] || continue
+      if grep -qF -- "$value" .env.example .env.demo 2>/dev/null; then continue; fi
+      printf '%s\n' "$value" >> "$tmp/env"
+    done < "$dir/.env"
+  fi
+  if [ -f "$dir/private/denylist.txt" ]; then
+    grep -vE '^[[:space:]]*(#|$)' "$dir/private/denylist.txt" | sed 's/[[:space:]]*$//' | grep -v '^$' >> "$tmp/deny" || true
+  fi
+done
 
 cat > "$tmp/patterns" <<'EOF'
 ghp_[A-Za-z0-9]{30,}
