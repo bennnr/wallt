@@ -163,7 +163,14 @@ func (f *fakeLLM) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		for _, c := range categories {
 			hasFood = hasFood || c == "Food"
 		}
-		if !hasFood || !strings.HasPrefix(calendar["today"].(string), f.today) {
+		if strings.Contains(question, "transaksi") {
+			reply(`{"metric":"list","type":"all","from":"2020-01-01","to":"2020-01-01","compare_from":"","compare_to":"","category":"","account":"","group_by":"none","limit":0,"q":""}`)
+			return
+		}
+		thisWeek, _ := calendar["this_week_days"].(string)
+		lastWeek, _ := calendar["last_week_days"].(string)
+		if !hasFood || !strings.HasPrefix(calendar["today"].(string), f.today) ||
+			!strings.HasPrefix(thisWeek, "Senin ") || !strings.Contains(lastWeek, "Minggu ") {
 			f.t.Errorf("plan prompt data = %v", data)
 		}
 		reply("```json\n{\"metric\":\"sum\",\"type\":\"expense\",\"from\":\"" + f.today + "\",\"to\":\"" + f.today + "\",\"compare_from\":\"\",\"compare_to\":\"\",\"category\":\"\",\"account\":\"\",\"group_by\":\"none\",\"limit\":5,\"q\":\"\"}\n```")
@@ -220,12 +227,38 @@ func TestAskWithFakeLLMPlansComputesAndPhrases(t *testing.T) {
 		t.Errorf("unknown text = %v, calls = %v", got, fake.calls)
 	}
 
-	got = postAsk(t, env, "/api/bot/ask", map[string]any{"text": "pengeluaran kemarin?"}, env.botHeaders(tg))
+	got = postAsk(t, env, "/api/bot/ask", map[string]any{"text": "berapa pengeluaran kemarin?"}, env.botHeaders(tg))
 	if got["kind"] != "answer" || got["used_llm"] != false || !strings.Contains(got["answer"].(string), "Belum ada pengeluaran kemarin") {
 		t.Errorf("fallback answer = %v", got)
 	}
 	if fake.count("plan") != 2 || fake.count("phrase") != 2 {
 		t.Errorf("llm calls after fallback = %v", fake.calls)
+	}
+}
+
+func TestAskLLMPlanUsesRuleDatesAndListTemplate(t *testing.T) {
+	now := time.Now().UTC()
+	fake := &fakeLLM{t: t, today: now.Format("2006-01-02"), calls: map[string]int{}}
+	llmSrv := httptest.NewServer(fake)
+	defer llmSrv.Close()
+	env := newTestEnvWith(t, func(c *config.Config) {
+		c.LLMBaseURL = llmSrv.URL
+		c.LLMTimeout = 5 * time.Second
+	})
+	monday := now.AddDate(0, 0, -((int(now.Weekday()) + 6) % 7))
+	bank := env.createAccount(t, "Utama", "bank", 1000000)
+	food := env.createCategory(t, "Food", "expense", "Living")
+	env.createTransaction(t, map[string]any{"type": "expense", "date": monday.Format("2006-01-02"), "amount": 42000, "account_id": bank, "category_id": food, "note": "Nasi padang"})
+	tg := linkTelegram(t, env, 8181)
+
+	got := postAsk(t, env, "/api/bot/ask", map[string]any{"text": "cek transaksi hari senin"}, env.botHeaders(tg))
+	answer, _ := got["answer"].(string)
+	if got["kind"] != "answer" || got["used_llm"] != false ||
+		!strings.Contains(answer, "1 transaksi. Keluar Rp42.000") || !strings.Contains(answer, "Food · Rp42.000 · Nasi padang") {
+		t.Fatalf("ask = %v", got)
+	}
+	if fake.count("plan") != 1 || fake.count("phrase") != 0 {
+		t.Errorf("llm calls = %v", fake.calls)
 	}
 }
 
@@ -301,5 +334,44 @@ func TestAskColloquialQuestionsAndSafeToSpend(t *testing.T) {
 	got = postAsk(t, env, "/api/bot/ask", map[string]any{"text": "td beli bensin 50rb"}, env.botHeaders(tg))
 	if got["kind"] != "not_question" {
 		t.Errorf("transaction = %v", got)
+	}
+}
+
+func TestAskDayListTemplate(t *testing.T) {
+	env := newTestEnv(t)
+	now := time.Now().UTC()
+	monday := now.AddDate(0, 0, -((int(now.Weekday()) + 6) % 7))
+	day := monday.Format("2006-01-02")
+	bank := env.createAccount(t, "Utama", "bank", 1000000)
+	transport := env.createCategory(t, "Transport", "expense", "Living")
+	power := env.createCategory(t, "Listrik", "expense", "Bills")
+	env.createTransaction(t, map[string]any{"type": "expense", "date": day, "amount": 34000, "account_id": bank, "category_id": transport, "note": "Ojol ke kantor"})
+	env.createTransaction(t, map[string]any{"type": "bill", "date": day, "amount": 100000, "account_id": bank, "category_id": power, "note": "Token listrik"})
+	env.createTransaction(t, map[string]any{"type": "income", "date": day, "amount": 500000, "account_id": bank, "note": "Bonus proyek"})
+	env.createTransaction(t, map[string]any{"type": "expense", "date": monday.AddDate(0, 0, -1).Format("2006-01-02"), "amount": 999000, "account_id": bank, "category_id": transport, "note": "Taksi bandara"})
+	tg := linkTelegram(t, env, 7171)
+
+	months := []string{"Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"}
+	label := "Senin, " + itoa(int64(monday.Day())) + " " + months[monday.Month()-1] + " " + itoa(int64(monday.Year()))
+	for _, text := range []string{"check transaksi hari senin", "cek transaksi tanggal " + itoa(int64(monday.Day()))} {
+		got := postAsk(t, env, "/api/bot/ask", map[string]any{"text": text}, env.botHeaders(tg))
+		if got["kind"] != "answer" || got["used_llm"] != false {
+			t.Fatalf("%q = %v", text, got)
+		}
+		answer := got["answer"].(string)
+		for _, want := range []string{
+			label,
+			"3 transaksi. Keluar Rp134.000, masuk Rp500.000.",
+			"Transport · Rp34.000 · Ojol ke kantor",
+			"Listrik · Rp100.000 · Token listrik",
+			"Utama (pemasukan) · Rp500.000 · Bonus proyek",
+		} {
+			if !strings.Contains(answer, want) {
+				t.Errorf("%q answer %q missing %q", text, answer, want)
+			}
+		}
+		if strings.Contains(answer, "Taksi bandara") || strings.Contains(answer, "Ringkasan") {
+			t.Errorf("%q answer %q includes another day or a summary", text, answer)
+		}
 	}
 }

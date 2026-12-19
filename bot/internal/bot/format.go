@@ -477,6 +477,7 @@ func helpText() string {
 		"Tanya langsung tanpa perintah, misalnya:\n" +
 		"• <i>berapa pengeluaran hari ini?</i>\n" +
 		"• <i>rata-rata pengeluaran minggu ini berapa?</i>\n" +
+		"• <i>cek transaksi hari senin</i> atau <i>tanggal 15</i>\n" +
 		"• <i>tagihan apa yang belum dibayar?</i>"
 }
 

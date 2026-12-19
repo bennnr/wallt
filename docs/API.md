@@ -318,7 +318,10 @@ Responses (`200`):
 
 `not_question` means the text looks like transaction input; callers should send
 it to `/api/bot/interpret` (or `POST /api/drafts`) exactly as before.
-`used_llm` is `true` only when the final wording came from the LLM.
+`used_llm` is `true` only when the final wording came from the LLM. Answers
+made of rows (`list`, `max`, `min`, `breakdown`) always use the template, so
+every row keeps its date, amount and note. When a question names a weekday or a day of the month, the dates in the
+LLM's plan are replaced by the rule parser's.
 Errors: `400` empty text, `401` bad bot token or session, `403 not_linked`.
 
 Pipeline:
@@ -347,7 +350,36 @@ Pipeline:
    its plan is invalid. Spending words (`jajan`, `belanja`, `boros`, `habis`,
    `keluarin`, `spent`) and filler words (`ya`, `sih`, `aja`, `gak`, `buat`,
    `sampai`, `aku`, `tadi`, …) never become a keyword search. The LLM never
-   writes SQL.
+   writes SQL. The LLM gets the weekday and date of every day of this week
+   and last week (`calendar.this_week_days`, `calendar.last_week_days`).
+
+   Single days:
+   - Weekdays (`senin`, `selasa`, `rabu`, `kamis`, `jumat`/`jum'at`, `sabtu`,
+     `minggu`/`ahad`, `monday`…`sunday`). `hari senin` or `senin` is the most
+     recent Monday on or before today (today if it is Monday). `senin lalu`,
+     `senin kemarin` and `last monday` are the most recent Monday before
+     today. `senin minggu lalu` and `monday last week` are Monday of last
+     week. `senin ini` and `this monday` are Monday of this week.
+   - `minggu` is a week in `minggu ini/lalu/kemarin`, `N minggu terakhir`,
+     `per minggu`, `minggu depan`, `minggu terakhir`, `minggu mana` and
+     similar. It is Sunday in `hari minggu` or when it stands alone.
+   - Day of month: `tanggal 15`, `tgl 15`, `tgl. 15` and `tanggal 3 kemarin`
+     mean day N of this month if N ≤ today's day, otherwise day N of last
+     month. `15 des`, `tanggal 15 november`, `15/12`, `15-12` and
+     `15/12/2025` use that month, in the current year, or last year if the
+     date is still in the future. `tanggal 15 bulan lalu` is day 15 of last
+     month. `tanggal 1 sampai 15` and `tgl 25-5` are ranges. A day past the
+     end of the month is clamped to its last day (`tanggal 31` in a 30-day
+     month is the 30th). Day numbers above 31 are ignored.
+   - Two single days in one question (`dari senin sampai rabu`) become the
+     range between them.
+
+   `list` is chosen for `cek`/`check`/`lihat`/`tampilkan`/`show`/`list`/
+   `apa aja` (+ `transaksi`/`pengeluaran`/`pemasukan`) and for a bare
+   `transaksi …`. A single-day question that asks for no other metric
+   (no `berapa`, `total`, `jumlah`, `rata-rata`, `terbesar`, …) is also a
+   `list`. Lists default to `type: all`, so income rows are included unless a
+   type is named. A single-day list shows up to 10 rows by default.
 3. **Compute.** Parameterised SQLite reads produce the facts. `expense` means
    all spending (type `expense` plus `bill`) and is always reported with its
    split; transfers and savings are never spending. `safe_to_spend` reuses the
@@ -360,6 +392,31 @@ Pipeline:
    and names are passed as untrusted data. Otherwise, or when the LLM fails or
    times out (each LLM step is capped at `min(LLM_TIMEOUT, 20s)`), a
    deterministic Indonesian template answer is returned.
+
+   List facts carry `result.count` and, for `type: all`, `totals` (income,
+   spending, saving for the whole period), so the header covers every row
+   even when only `limit` rows are shown. Template examples:
+
+   ```text
+   Transaksi Senin, 14 Des 2026: 3 transaksi. Keluar Rp259.000, masuk Rp0.
+   1. Transport · Rp34.000 · Ojol ke kantor
+   2. Entertain · Rp74.000 · Main futsal
+   3. Entertain · Rp151.000
+   ```
+
+   ```text
+   Transaksi minggu lalu (7–13 Des 2026): 17 transaksi. Keluar Rp1.400.000, masuk Rp0.
+   5 terbaru:
+   1. 13 Des · Food · Rp84.000
+   …
+   ```
+
+   Income, saving and transfer rows in an all-types single-day list are
+   marked, for example `Gaji (pemasukan) · Rp10.000.000`. When a day has more
+   rows than shown, the answer ends with `Masih ada N transaksi lainnya.` An
+   empty day reads `Tidak ada transaksi pada Senin, 14 Des 2026.` For
+   today and yesterday the label is `hari ini (Sabtu, 19 Des 2026)` or
+   `kemarin (Jumat, 18 Des 2026)`.
 
 ## Export / import / backup
 

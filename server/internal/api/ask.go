@@ -161,7 +161,7 @@ func (a *App) answerQuestion(ctx context.Context, text string, history []ask.Tur
 	if err != nil {
 		return "", false, err
 	}
-	if llmHealthy {
+	if llmHealthy && !ask.RowsAnswer(plan.Metric) {
 		llmCtx, cancel := a.llmContext(ctx)
 		answer, err := a.llm.PhraseAnswer(llmCtx, text, facts, toChatTurns(history))
 		cancel()
@@ -197,6 +197,7 @@ func (a *App) planQuestion(ctx context.Context, text string, history []ask.Turn,
 	if err == nil {
 		var plan ask.Plan
 		if plan, err = ask.ParsePlan([]byte(obj)); err == nil {
+			plan = ask.AnchorDates(plan, text, history, actx)
 			if plan, err = plan.Normalize(actx); err == nil {
 				return plan, true
 			}
@@ -208,17 +209,27 @@ func (a *App) planQuestion(ctx context.Context, text string, history []ask.Turn,
 
 func askCalendar(now time.Time) map[string]string {
 	span := func(r ask.DateRange) string { return r.FromString() + ".." + r.ToString() }
+	days := func(r ask.DateRange) string {
+		parts := make([]string, 0, 7)
+		for d := r.From; !d.After(r.To); d = d.AddDate(0, 0, 1) {
+			parts = append(parts, ask.WeekdayName(d)+" "+d.Format(ask.DateLayout))
+		}
+		return strings.Join(parts, ", ")
+	}
 	week := ask.WeekOf(now)
+	lastWeek := ask.PreviousPeriod(week)
 	month := ask.MonthOf(now)
 	return map[string]string{
-		"today":      now.Format("2006-01-02 (Monday)"),
-		"yesterday":  now.AddDate(0, 0, -1).Format(ask.DateLayout),
-		"this_week":  span(week),
-		"last_week":  span(ask.PreviousPeriod(week)),
-		"this_month": span(month),
-		"last_month": span(ask.PreviousPeriod(month)),
-		"this_year":  span(ask.YearOf(now)),
-		"last_year":  span(ask.YearOf(now.AddDate(-1, 0, 0))),
+		"today":          now.Format("2006-01-02") + " (" + ask.WeekdayName(now) + "/" + now.Weekday().String() + ")",
+		"yesterday":      now.AddDate(0, 0, -1).Format(ask.DateLayout),
+		"this_week":      span(week),
+		"this_week_days": days(week),
+		"last_week":      span(lastWeek),
+		"last_week_days": days(lastWeek),
+		"this_month":     span(month),
+		"last_month":     span(ask.PreviousPeriod(month)),
+		"this_year":      span(ask.YearOf(now)),
+		"last_year":      span(ask.YearOf(now.AddDate(-1, 0, 0))),
 	}
 }
 
@@ -353,6 +364,13 @@ func (a *App) computeFacts(ctx context.Context, p ask.Plan, actx ask.Context, ca
 	case ask.MetricList:
 		if f.Result, err = a.result(ctx, q, p.Type); err != nil {
 			return f, err
+		}
+		if p.Type == ask.TypeAll {
+			totals, err := a.periodTotals(ctx, q)
+			if err != nil {
+				return f, err
+			}
+			f.Totals = &totals
 		}
 		f.Transactions, err = a.briefs(ctx, q, "date_desc", p.Limit)
 	case ask.MetricBreakdown:

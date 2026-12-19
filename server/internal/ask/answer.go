@@ -17,6 +17,8 @@ func typeLabel(t string) string {
 		return "pembayaran tagihan"
 	case TypeAll:
 		return "transaksi"
+	case "transfer":
+		return "transfer"
 	default:
 		return "pengeluaran"
 	}
@@ -150,6 +152,41 @@ func txLine(i int, t Tx) string {
 	return line
 }
 
+func (f Facts) dayLabel() (string, bool) {
+	d, err := time.Parse(DateLayout, f.Period.From)
+	if err != nil {
+		return f.periodLabel(), false
+	}
+	name := DayName(d)
+	if today, err := time.Parse(DateLayout, f.Today); err == nil {
+		switch {
+		case d.Equal(today):
+			return "hari ini (" + name + ")", true
+		case d.Equal(today.AddDate(0, 0, -1)):
+			return "kemarin (" + name + ")", true
+		}
+	}
+	return name, false
+}
+
+func dayTxLine(i int, t Tx, markType bool) string {
+	label := t.Category
+	if label == "" {
+		label = capitalize(typeLabel(t.Type))
+	} else if markType && (t.Type == TypeIncome || t.Type == TypeSaving || t.Type == "transfer") {
+		label += " (" + typeLabel(t.Type) + ")"
+	}
+	line := fmt.Sprintf("%d. %s · %s", i+1, label, t.Amount)
+	note := strings.TrimSpace(t.Note)
+	if note == "" {
+		note = strings.TrimSpace(t.Merchant)
+	}
+	if note != "" {
+		line += " · " + note
+	}
+	return line
+}
+
 func TemplateAnswer(f Facts) string {
 	var b strings.Builder
 	label := f.periodLabel()
@@ -248,17 +285,47 @@ func TemplateAnswer(f Facts) string {
 		}
 		line("Belum ada %s %s%s.", noun, label, suffix)
 	case MetricList:
-		if len(f.Transactions) == 0 {
-			line("Tidak ada %s %s%s.", noun, label, suffix)
-			break
+		singleDay := f.Period != nil && f.Period.Days == 1
+		emptyLabel := label
+		if singleDay {
+			var relative bool
+			label, relative = f.dayLabel()
+			emptyLabel = label
+			if !relative {
+				emptyLabel = "pada " + label
+			}
 		}
 		count := int64(len(f.Transactions))
 		if f.Result != nil {
 			count = f.Result.Count
 		}
-		line("%d transaksi terbaru dari %d transaksi %s%s:", len(f.Transactions), count, label, suffix)
+		if count == 0 || len(f.Transactions) == 0 {
+			line("Tidak ada %s %s%s.", noun, emptyLabel, suffix)
+			break
+		}
+		var summary string
+		if f.Type == TypeAll && f.Totals != nil {
+			summary = fmt.Sprintf("Keluar %s, masuk %s", f.Totals.Spending, f.Totals.Income)
+			if f.Totals.Saving > 0 {
+				summary += ", tabungan " + f.Totals.Saving.String()
+			}
+		} else if f.Result != nil {
+			summary = "Total " + f.Result.Total.String()
+		}
+		line("%s %s%s: %d transaksi. %s.", capitalize(noun), label, suffix, count, summary)
+		shown := int64(len(f.Transactions))
+		if !singleDay && count > shown {
+			line("%d terbaru:", shown)
+		}
 		for i, t := range f.Transactions {
-			line("%s", txLine(i, t))
+			if singleDay {
+				line("%s", dayTxLine(i, t, f.Type == TypeAll))
+			} else {
+				line("%s", txLine(i, t))
+			}
+		}
+		if singleDay && count > shown {
+			line("Masih ada %d transaksi lainnya.", count-shown)
 		}
 	case MetricCompare:
 		if f.Compare == nil {

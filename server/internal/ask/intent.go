@@ -19,6 +19,7 @@ var (
 	yearTokenRe     = regexp.MustCompile(`(?i)\b(?:tahun|thn|year|januari|january|jan|februari|february|feb|maret|march|mar|april|apr|mei|may|juni|june|jun|juli|july|jul|agustus|august|agu|aug|september|sep|oktober|october|okt|oct|november|nov|desember|december|des|dec)\s+(?:19|20)\d{2}\b`)
 	dateTokenRe     = regexp.MustCompile(`\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b`)
 	relativeRangeRe = regexp.MustCompile(`\b(?:last|past)\s+\d{1,3}\s+(?:days?|weeks?|months?)\b|\b\d{1,3}\s+(?:hari|minggu|pekan|bulan)\s+(?:terakhir|ke\s?belakang|lalu)\b`)
+	dayRefRe        = regexp.MustCompile(`\b(?:hari|hr)\s+(?:` + weekdayPattern + `)\b|\b(?:senin|selasa|rabu|kamis|jum['’]?at|jumaat|sabtu|ahad|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:tanggal|tgl)\.?\s*\d{1,2}\b`)
 )
 
 var strongQuestionWords = []string{
@@ -72,7 +73,7 @@ func Classify(text string) Intent {
 	amount := hasAmount(raw)
 	spend := containsWord(words, spendEarnWords) || strings.Contains(norm, " top up ")
 	weak := hasWeakQuestion(words, norm)
-	period := containsPhrase(norm, periodPhrases) || relativeRangeRe.MatchString(norm)
+	period := containsPhrase(norm, periodPhrases) || relativeRangeRe.MatchString(norm) || dayRefRe.MatchString(raw)
 	if strings.Contains(raw, "?") || containsWord(words, genericQuestionWords) {
 		if weak || period || amount || spend || containsWord(words, topicWords) {
 			return IntentQuestion

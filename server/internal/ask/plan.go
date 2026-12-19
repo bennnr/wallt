@@ -42,6 +42,7 @@ const (
 	GroupAccount  = "account"
 
 	DefaultLimit = 5
+	DayListLimit = 10
 	MaxLimit     = 20
 	maxQueryLen  = 60
 )
@@ -208,6 +209,9 @@ func (p Plan) Normalize(c Context) (Plan, error) {
 	}
 	if p.Limit <= 0 {
 		p.Limit = DefaultLimit
+		if p.Metric == MetricList && main.Days() == 1 {
+			p.Limit = DayListLimit
+		}
 	}
 	if p.Limit > MaxLimit {
 		p.Limit = MaxLimit
@@ -322,6 +326,7 @@ func contains(list []string, v string) bool {
 type cues struct {
 	metric         string
 	metricExplicit bool
+	sumAsked       bool
 	typ            string
 	typeExplicit   bool
 	periods        []DateRange
@@ -379,9 +384,10 @@ var searchStopwords = buildStopwords(
 		"money", "did", "do", "does", "much", "many", "how", "on", "for", "in", "at", "to", "of", "is", "are", "was",
 		"cuma", "hanya", "sekitar", "kira", "kira-kira", "kirakira", "cukup", "sisa", "gimana", "gmn", "kapan", "mana",
 		"bagaimana", "doang", "banget", "bgt", "terus", "trus", "kalau", "kalo", "klo", "pas", "waktu", "something",
-		"anything", "stuff", "things", "apaan", "tuh", "kemarin", "kemaren", "kmrn",
+		"anything", "stuff", "things", "apaan", "tuh", "kemarin", "kemaren", "kmrn", "tanggal", "tgl", "senin", "selasa",
+		"rabu", "kamis", "jumat", "jum'at", "sabtu", "ahad", "lalu", "depan",
 	},
-	spendingWords, incomeWords, savingWords, billWords, overviewWords,
+	spendingWords, incomeWords, savingWords, billWords, overviewWords, listWords, sumWords,
 	strongQuestionWords, genericQuestionWords, weakQuestionWords, topicWords,
 )
 
@@ -458,7 +464,7 @@ func detectMetric(words []string, norm string) (metric, groupBy string, explicit
 		return MetricBudgets, "", true
 	case has("saldo", "balance", "balances", "uangku", "duitku") || phrase("uang saya", "duit saya", "uang aku", "duit aku"):
 		return MetricBalance, "", true
-	case has("tagihan", "bill", "bills", "cicilan") && (has("belum", "blm", "sudah", "udah", "sdh", "lunas", "due", "unpaid", "paid", "apa", "mana", "daftar", "list", "status", "outstanding", "which", "what") || phrase("jatuh tempo")):
+	case has("tagihan", "bill", "bills", "cicilan") && (has("belum", "blm", "sudah", "udah", "sdh", "lunas", "due", "unpaid", "paid", "apa", "mana", "daftar", "list", "status", "outstanding", "which", "what", "cek", "check", "chek") || phrase("jatuh tempo")):
 		return MetricBills, "", true
 	case phrase("berapa kali", "berapa transaksi", "jumlah transaksi", "banyak transaksi", "how many", "berapa banyak transaksi", "number of transactions") || has("count"):
 		return MetricCount, "", true
@@ -488,15 +494,24 @@ func detectMetric(words []string, norm string) (metric, groupBy string, explicit
 		return MetricBreakdown, GroupMonth, true
 	case phrase("per akun", "by account", "per account", "tiap akun", "per rekening"):
 		return MetricBreakdown, GroupAccount, true
-	case has("daftar", "list", "tampilkan", "show", "riwayat", "history", "terakhir", "recent", "latest", "lihat", "tunjukkan") || phrase("apa saja", "apa aja", "transaksi apa"):
+	case has(listWords...) || phrase("apa saja", "apa aja", "transaksi apa", "kasih lihat", "kasih liat"):
 		return MetricList, "", true
 	case has("ringkasan", "summary", "laporan", "report", "rekap", "rekapan", "keuangan", "keuanganku", "cashflow", "finance", "finances") || phrase("arus kas"):
 		return MetricSum, "", true
 	case has("tagihan", "bills"):
 		return MetricBills, "", true
+	case has("transaksi", "transaksiku", "transaction", "transactions", "mutasi"):
+		return MetricList, "", true
 	}
 	return MetricSum, "", false
 }
+
+var listWords = []string{
+	"daftar", "list", "tampilkan", "tampilin", "show", "riwayat", "history", "terakhir", "recent", "latest", "lihat",
+	"liat", "lihatin", "tunjukkan", "tunjukin", "cek", "check", "chek", "cekin", "detail", "details", "detil",
+}
+
+var sumWords = []string{"berapa", "berapakah", "brp", "brapa", "total", "jumlah", "sum", "much"}
 
 func isSafeToSpendQuestion(words []string, norm string) bool {
 	if containsWord(words, []string{"saldo", "balance", "balances"}) {
@@ -523,6 +538,7 @@ func parseCues(text string, c Context) cues {
 		out.periods = append(out.periods, p.r)
 	}
 	out.metric, out.groupBy, out.metricExplicit = detectMetric(words, norm)
+	out.sumAsked = containsWord(words, sumWords)
 	out.typ, out.typeExplicit = detectType(words, norm)
 
 	if m := minAmountRe.FindStringSubmatch(rest); m != nil {
@@ -567,6 +583,27 @@ func findName(norm string, names []string) string {
 	return ""
 }
 
+// RowsAnswer reports whether the answer is a list of rows. The template renders
+// those exactly; models drop rows or claim the data is missing.
+func RowsAnswer(metric string) bool {
+	switch metric {
+	case MetricList, MetricMax, MetricMin, MetricBreakdown:
+		return true
+	}
+	return false
+}
+
+// AnchorDates gives a model's plan the rule parser's dates when the question
+// names a weekday or a day of the month; models get that arithmetic wrong.
+func AnchorDates(p Plan, text string, history []Turn, c Context) Plan {
+	if strings.EqualFold(strings.TrimSpace(p.Metric), MetricCompare) || !dayRefRe.MatchString(strings.ToLower(text)) {
+		return p
+	}
+	r := RulePlan(text, history, c)
+	p.From, p.To = r.From, r.To
+	return p
+}
+
 func RulePlan(text string, history []Turn, c Context) Plan {
 	cur := parseCues(text, c)
 	if isFollowUp(text, cur) {
@@ -586,6 +623,9 @@ func RulePlan(text string, history []Turn, c Context) Plan {
 func (cu *cues) inherit(base cues) {
 	if !cu.metricExplicit && base.metricExplicit {
 		cu.metric, cu.groupBy, cu.metricExplicit = base.metric, base.groupBy, true
+	}
+	if !cu.metricExplicit && !cu.sumAsked {
+		cu.sumAsked = base.sumAsked
 	}
 	if !cu.typeExplicit && base.typeExplicit {
 		cu.typ, cu.typeExplicit = base.typ, true
@@ -627,9 +667,6 @@ func (cu cues) plan(c Context) Plan {
 		MinAmount: cu.minAmount,
 		MaxAmount: cu.maxAmount,
 	}
-	if p.Type == "" {
-		p.Type = defaultType(p.Metric)
-	}
 	main := MonthOf(today)
 	switch {
 	case len(cu.periods) > 0:
@@ -638,7 +675,17 @@ func (cu cues) plan(c Context) Plan {
 		main = DateRange{From: today.AddDate(0, 0, -364), To: today}
 	}
 	if p.Metric != MetricCompare && len(cu.periods) == 2 && cu.periods[0].Days() == 1 && cu.periods[1].Days() == 1 {
-		main = DateRange{From: cu.periods[0].From, To: cu.periods[1].To}
+		a, b := cu.periods[0].From, cu.periods[1].From
+		if b.Before(a) {
+			a, b = b, a
+		}
+		main = DateRange{From: a, To: b}
+	}
+	if p.Metric == MetricSum && !cu.metricExplicit && !cu.sumAsked && main.Days() == 1 {
+		p.Metric = MetricList
+	}
+	if p.Type == "" {
+		p.Type = defaultType(p.Metric)
 	}
 	p.From, p.To = main.FromString(), main.ToString()
 	if p.Metric == MetricCompare {

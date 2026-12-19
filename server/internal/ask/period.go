@@ -114,7 +114,7 @@ func DescribePeriod(from, to string, today time.Time) string {
 	case r.Equal(YearOf(today.AddDate(-1, 0, 0))):
 		return "tahun lalu (" + strconv.Itoa(f.Year()) + ")"
 	case f.Equal(t):
-		return shortDate(f, true)
+		return DayName(f)
 	case r.Equal(MonthOf(f)):
 		return longMonths[f.Month()-1] + " " + strconv.Itoa(f.Year())
 	case r.To.Equal(day.To) && r.Days() > 1:
@@ -122,6 +122,14 @@ func DescribePeriod(from, to string, today time.Time) string {
 	default:
 		return spanLabel(f, t)
 	}
+}
+
+var weekdayNames = [...]string{"Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"}
+
+func WeekdayName(t time.Time) string { return weekdayNames[t.Weekday()] }
+
+func DayName(t time.Time) string {
+	return WeekdayName(t) + ", " + shortDate(t, true)
 }
 
 func shortDate(t time.Time, withYear bool) string {
@@ -186,6 +194,79 @@ func atoiClamp(s string) (int, bool) {
 }
 
 var periodPatterns = []periodPattern{
+	{regexp.MustCompile(`\b(\d{4})-(\d{1,2})-(\d{1,2})\b`), func(m []string, today time.Time) (DateRange, bool) {
+		y, _ := strconv.Atoi(m[1])
+		mo, _ := strconv.Atoi(m[2])
+		d, _ := strconv.Atoi(m[3])
+		t := time.Date(y, time.Month(mo), d, 0, 0, 0, 0, today.Location())
+		if t.Year() != y || int(t.Month()) != mo || t.Day() != d {
+			return DateRange{}, false
+		}
+		return DayOf(t), true
+	}},
+	{regexp.MustCompile(`\b(?:tanggal|tgl)\.?\s*(\d{1,2})\s*(?:-|–|s/d|sd|sampai|sampe|hingga|to)\s*(?:(?:tanggal|tgl)\.?\s*)?(\d{1,2})\b(?:\s+(` + monthNamePattern + `)\b(?:\s+((?:19|20)\d{2})\b)?)?`), func(m []string, today time.Time) (DateRange, bool) {
+		d1, _ := strconv.Atoi(m[1])
+		d2, _ := strconv.Atoi(m[2])
+		y, _ := strconv.Atoi(m[4])
+		end, ok := resolveDay(d2, int(monthIndex[m[3]]), y, today)
+		if !ok || d1 < 1 || d1 > 31 {
+			return DateRange{}, false
+		}
+		month := end.From.Month()
+		if d1 > d2 {
+			month--
+		}
+		return DateRange{From: clampDay(end.From.Year(), month, d1, today.Location()), To: end.To}, true
+	}},
+	{regexp.MustCompile(`\b(?:(?:tanggal|tgl)\.?\s*)?(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?\b`), func(m []string, today time.Time) (DateRange, bool) {
+		d, _ := strconv.Atoi(m[1])
+		mo, _ := strconv.Atoi(m[2])
+		y, _ := strconv.Atoi(m[3])
+		if mo < 1 {
+			return DateRange{}, false
+		}
+		if m[3] != "" && y < 100 {
+			y += 2000
+		}
+		return resolveDay(d, mo, y, today)
+	}},
+	{regexp.MustCompile(`\b(?:tanggal|tgl)\.?\s*(\d{1,2})\b(?:\s+(` + monthNamePattern + `)\b(?:\s+((?:19|20)\d{2})\b)?)?(?:\s+(?:(?:bulan|bln)\s+(ini|lalu|kemarin|kemaren|sebelumnya)|kemarin|kemaren|kmrn|lalu|yang\s+lalu)\b)?`), func(m []string, today time.Time) (DateRange, bool) {
+		d, _ := strconv.Atoi(m[1])
+		y, _ := strconv.Atoi(m[3])
+		switch m[4] {
+		case "":
+			return resolveDay(d, int(monthIndex[m[2]]), y, today)
+		case "ini":
+			if d < 1 || d > 31 {
+				return DateRange{}, false
+			}
+			return DayOf(clampDay(today.Year(), today.Month(), d, today.Location())), true
+		default:
+			if d < 1 || d > 31 {
+				return DateRange{}, false
+			}
+			return DayOf(clampDay(today.Year(), today.Month()-1, d, today.Location())), true
+		}
+	}},
+	{regexp.MustCompile(`\b(\d{1,2})\s+(` + monthNamePattern + `)\b(?:\s+((?:19|20)\d{2})\b)?`), func(m []string, today time.Time) (DateRange, bool) {
+		d, _ := strconv.Atoi(m[1])
+		y, _ := strconv.Atoi(m[3])
+		return resolveDay(d, int(monthIndex[m[2]]), y, today)
+	}},
+	{regexp.MustCompile(`\b(?:(?:hari|hr)\s+(` + weekdayPattern + `)|(senin|selasa|rabu|kamis|jum['’]?at|jumaat|sabtu|ahad))\b` + weekdayModifier), func(m []string, today time.Time) (DateRange, bool) {
+		name := m[1]
+		if name == "" {
+			name = m[2]
+		}
+		return weekdayRange(name, m[3], today)
+	}},
+	{regexp.MustCompile(`\b(?:(last|this|previous|past)\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?:\s+(last|this|previous|past)\s+week\b)?`), func(m []string, today time.Time) (DateRange, bool) {
+		mod := m[1]
+		if m[3] != "" {
+			mod = m[3] + " week"
+		}
+		return weekdayRange(m[2], mod, today)
+	}},
 	{regexp.MustCompile(`\b(?:last|past)\s+(\d{1,3})\s+(days?|weeks?|months?)\b`), func(m []string, today time.Time) (DateRange, bool) {
 		n, ok := atoiClamp(m[1])
 		if !ok {
@@ -224,24 +305,20 @@ var periodPatterns = []periodPattern{
 	{regexp.MustCompile(`\bsebulan(?:\s+ini)?\b`), fixed(MonthOf)},
 	{regexp.MustCompile(`\bsetahun(?:\s+ini)?\b`), fixed(YearOf)},
 	{regexp.MustCompile(`\b(?:kemarin\s+lusa|lusa\s+kemarin|day before yesterday)\b`), fixed(func(t time.Time) DateRange { return DayOf(t.AddDate(0, 0, -2)) })},
-	{regexp.MustCompile(`\b(?:minggu|pekan)\s+(?:lalu|kemarin|kemaren|sebelumnya)\b|\b(?:last|previous|past)\s+week\b`), fixed(func(t time.Time) DateRange { return PreviousPeriod(WeekOf(t)) })},
+	{regexp.MustCompile(`\b(?:minggu|pekan)\s+(?:yang\s+)?(?:lalu|kemarin|kemaren|kmrn|sebelumnya)\b|\b(?:last|previous|past)\s+week\b`), fixed(func(t time.Time) DateRange { return PreviousPeriod(WeekOf(t)) })},
 	{regexp.MustCompile(`\b(?:minggu|pekan)\s+ini\b|\bthis\s+week\b`), fixed(WeekOf)},
+	{regexp.MustCompile(`(?:\b(\d{1,3}|per|tiap|setiap|tiap2|each|beberapa|selama|dalam|sepanjang|akhir|awal)\s+)?\bminggu\b(?:\s+(ini|lalu|kemarin|kemaren|kmrn|sebelumnya|terakhir|depan|belakangan|pertama|mana|yang|paling|ke\S*|ter\S*))?`), func(m []string, today time.Time) (DateRange, bool) {
+		if m[1] != "" || m[2] != "" {
+			return DateRange{}, false
+		}
+		return weekdayRange("minggu", "", today)
+	}},
 	{regexp.MustCompile(`\b(?:bulan|bln)\s+(?:lalu|kemarin|kemaren|sebelumnya)\b|\b(?:last|previous|past)\s+month\b`), fixed(func(t time.Time) DateRange { return PreviousPeriod(MonthOf(t)) })},
 	{regexp.MustCompile(`\b(?:bulan|bln)\s+ini\b|\bthis\s+month\b`), fixed(MonthOf)},
 	{regexp.MustCompile(`\b(?:tahun|thn)\s+(?:lalu|kemarin|kemaren|sebelumnya)\b|\b(?:last|previous|past)\s+year\b`), fixed(func(t time.Time) DateRange { return YearOf(t.AddDate(-1, 0, 0)) })},
 	{regexp.MustCompile(`\b(?:tahun|thn)\s+ini\b|\bthis\s+year\b`), fixed(YearOf)},
 	{regexp.MustCompile(`\b(?:hari|hr)\s+ini\b|\btoday\b`), fixed(DayOf)},
 	{regexp.MustCompile(`\b(?:kemarin|kemaren|kmrn|kmarin|yesterday)\b`), fixed(func(t time.Time) DateRange { return DayOf(t.AddDate(0, 0, -1)) })},
-	{regexp.MustCompile(`\b(\d{4})-(\d{1,2})-(\d{1,2})\b`), func(m []string, today time.Time) (DateRange, bool) {
-		y, _ := strconv.Atoi(m[1])
-		mo, _ := strconv.Atoi(m[2])
-		d, _ := strconv.Atoi(m[3])
-		t := time.Date(y, time.Month(mo), d, 0, 0, 0, 0, today.Location())
-		if t.Year() != y || int(t.Month()) != mo || t.Day() != d {
-			return DateRange{}, false
-		}
-		return DayOf(t), true
-	}},
 	{regexp.MustCompile(`\b(?:tahun|thn|year)\s+((?:19|20)\d{2})\b`), func(m []string, today time.Time) (DateRange, bool) {
 		y, _ := strconv.Atoi(m[1])
 		return YearOf(time.Date(y, 1, 1, 0, 0, 0, 0, today.Location())), true
@@ -259,6 +336,77 @@ var periodPatterns = []periodPattern{
 		}
 		return MonthOf(time.Date(y, mo, 1, 0, 0, 0, 0, today.Location())), true
 	}},
+}
+
+const weekdayPattern = `senin|selasa|rabu|kamis|jum['’]?at|jumaat|sabtu|minggu|ahad`
+
+const weekdayModifier = `(?:\s+(ini|lalu|kemarin|kemaren|kmrn|sebelumnya|yang\s+lalu|(?:minggu|pekan)\s+(?:ini|lalu|kemarin|kemaren|kmrn|sebelumnya|yang\s+lalu))\b)?`
+
+var weekdayIndex = map[string]time.Weekday{
+	"minggu": time.Sunday, "ahad": time.Sunday, "sunday": time.Sunday,
+	"senin": time.Monday, "monday": time.Monday,
+	"selasa": time.Tuesday, "tuesday": time.Tuesday,
+	"rabu": time.Wednesday, "wednesday": time.Wednesday,
+	"kamis": time.Thursday, "thursday": time.Thursday,
+	"jumat": time.Friday, "jumaat": time.Friday, "friday": time.Friday,
+	"sabtu": time.Saturday, "saturday": time.Saturday,
+}
+
+func weekdayRange(name, modifier string, today time.Time) (DateRange, bool) {
+	name = strings.NewReplacer("'", "", "’", "").Replace(name)
+	wd, ok := weekdayIndex[name]
+	if !ok {
+		return DateRange{}, false
+	}
+	offset := (int(wd) + 6) % 7
+	t := StartOfDay(today)
+	back := (int(t.Weekday()) - int(wd) + 7) % 7
+	fields := strings.Fields(modifier)
+	if len(fields) == 0 {
+		return DayOf(t.AddDate(0, 0, -back)), true
+	}
+	first, last := fields[0], fields[len(fields)-1]
+	switch {
+	case first == "this" || last == "ini":
+		return DayOf(WeekOf(t).From.AddDate(0, 0, offset)), true
+	case first == "minggu" || first == "pekan" || last == "week":
+		return DayOf(PreviousPeriod(WeekOf(t)).From.AddDate(0, 0, offset)), true
+	default:
+		if back == 0 {
+			back = 7
+		}
+		return DayOf(t.AddDate(0, 0, -back)), true
+	}
+}
+
+func clampDay(year int, month time.Month, day int, loc *time.Location) time.Time {
+	first := time.Date(year, month, 1, 0, 0, 0, 0, loc)
+	if last := first.AddDate(0, 1, -1).Day(); day > last {
+		day = last
+	}
+	return first.AddDate(0, 0, day-1)
+}
+
+func resolveDay(day, month, year int, today time.Time) (DateRange, bool) {
+	if day < 1 || day > 31 || month < 0 || month > 12 {
+		return DateRange{}, false
+	}
+	t := StartOfDay(today)
+	loc := t.Location()
+	if month == 0 {
+		m := t.Month()
+		if day > t.Day() {
+			m--
+		}
+		return DayOf(clampDay(t.Year(), m, day, loc)), true
+	}
+	if year == 0 {
+		year = t.Year()
+		if clampDay(year, time.Month(month), day, loc).After(t) {
+			year--
+		}
+	}
+	return DayOf(clampDay(year, time.Month(month), day, loc)), true
 }
 
 func lastN(today time.Time, n int, unit string) DateRange {

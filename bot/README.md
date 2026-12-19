@@ -41,7 +41,12 @@ the API recognises a question it replies directly, no command needed:
 - `tagihan apa yang belum dibayar?`
 - `masih aman gak buat belanja sampai akhir bulan?`
 - `bandingkan pengeluaran bulan ini vs bulan lalu`
+- `check transaksi hari senin`, `senin lalu`, `pengeluaran hari minggu`
+- `check transaksi tanggal 15`, `tgl 1`, `transaksi 15/12`
 - `how much did I spend this week?`
+
+Questions about one day (a weekday or `tanggal N`) list that day's
+transactions with its totals, unless they ask for a figure (`berapa`, `total`).
 
 When the API answers `not_question` (for example `makan siang 25rb`,
 `gajian 10jt`, `bensin 50k kemarin`) or the ask call fails, the text goes to
