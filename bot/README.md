@@ -17,6 +17,7 @@ link state locally.
 | `/accounts` | Accounts and balances |
 | `/account [ID]` | Select the account used by approve |
 | `/add <text>` | Interpret text and create a pending draft |
+| `/ask <question>` | Answer a question about your wallt data (never creates a draft) |
 | `/cat <row> <category>` | Change one row's category on the newest draft |
 | `/date <row> <YYYY-MM-DD>` | Change one row's date |
 | `/amount <row> <amount>` | Change one row's amount (`25rb`, `25.000`, `25000`) |
@@ -28,6 +29,30 @@ link state locally.
 Plain text (for example `makan siang 25rb`) and receipt photos/documents are sent
 to `/api/bot/interpret`. Every result becomes a reviewable draft with Approve,
 Reject, Review web, and Validasi baris buttons. Nothing is auto-approved.
+
+## Natural-language questions
+
+Plain text and transcribed voice notes are first sent to `/api/bot/ask`. When
+the API recognises a question it replies directly, no command needed:
+
+- `berapa pengeluaran hari ini?`
+- `rata-rata pengeluaran minggu ini berapa?` → `kalau minggu lalu?`
+- `kategori paling boros bulan ini apa?`
+- `tagihan apa yang belum dibayar?`
+- `masih aman gak buat belanja sampai akhir bulan?`
+- `bandingkan pengeluaran bulan ini vs bulan lalu`
+- `how much did I spend this week?`
+
+When the API answers `not_question` (for example `makan siang 25rb`,
+`gajian 10jt`, `bensin 50k kemarin`) or the ask call fails, the text goes to
+`/api/bot/interpret` exactly as before, so transaction input never breaks.
+`/ask <question>` forces the question path.
+
+The bot keeps a short per-chat history in memory (last 6 turns, cleared after
+30 minutes idle or on restart) and sends it with each question so follow-ups
+work. Answers are computed by the API from the ledger; with an LLM configured
+the API also phrases them, otherwise it uses an Indonesian template. See
+`docs/API.md` (Ask) for the contract.
 
 `Validasi baris` sends one message per row with that row's categories, two buttons
 per line, paged when needed, plus Skip. Incoming rows use income categories and

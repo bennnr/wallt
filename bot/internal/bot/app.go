@@ -17,7 +17,11 @@ import (
 	"wallt/bot/internal/telegram"
 )
 
-const maxImageBytes = 10 << 20
+const (
+	maxImageBytes  = 10 << 20
+	askTimeout     = 75 * time.Second
+	maxAnswerRunes = 3500
+)
 
 var (
 	errNoDrafts      = errors.New("no pending drafts")
@@ -32,6 +36,7 @@ type App struct {
 	log             *log.Logger
 	mu              sync.Mutex
 	selectedAccount map[int64]int64
+	history         *chatHistory
 	now             func() time.Time
 }
 
@@ -46,6 +51,7 @@ func New(cfg config.Config, apiClient *api.Client, tgClient *telegram.Client, lo
 		tg:              tgClient,
 		log:             logger,
 		selectedAccount: make(map[int64]int64),
+		history:         newChatHistory(time.Now),
 		now:             func() time.Time { return time.Now().In(location) },
 	}
 }
@@ -156,7 +162,7 @@ func (a *App) handleMessage(ctx context.Context, message *telegram.Message) {
 		a.handleVoice(ctx, message, message.VideoNote.FileID, "video/mp4", message.VideoNote.FileSize, message.VideoNote.Duration)
 		return
 	}
-	a.reply(ctx, message.Chat.ID, "Kirim teks, voice note, atau foto struk untuk membuat draft. Ketik /help untuk bantuan.")
+	a.reply(ctx, message.Chat.ID, "Kirim teks, voice note, atau foto struk untuk membuat draft, atau tanya soal keuanganmu. Ketik /help untuk bantuan.")
 }
 
 func (a *App) sendHTML(ctx context.Context, chatID int64, text string, markup *telegram.InlineKeyboardMarkup) error {
@@ -206,12 +212,48 @@ func (a *App) reportError(ctx context.Context, chatID int64, err error) {
 }
 
 func (a *App) handleTextInput(ctx context.Context, message *telegram.Message, text string) {
+	if a.answerQuestion(ctx, message, text, false) {
+		return
+	}
 	result, err := a.api.InterpretText(ctx, message.From.ID, message.Chat.ID, text)
 	if err != nil {
 		a.reportError(ctx, message.Chat.ID, err)
 		return
 	}
 	a.sendDraftResult(ctx, message.Chat.ID, result)
+}
+
+func (a *App) answerQuestion(ctx context.Context, message *telegram.Message, text string, force bool) bool {
+	chatID := message.Chat.ID
+	askCtx, cancel := context.WithTimeout(ctx, askTimeout)
+	defer cancel()
+	result, err := a.api.Ask(askCtx, message.From.ID, chatID, text, a.history.get(chatID), force)
+	if err != nil {
+		if api.IsNotLinked(err) {
+			a.reportError(ctx, chatID, err)
+			return true
+		}
+		a.log.Printf("ask failed chat=%d: %v", chatID, err)
+		return false
+	}
+	if !result.IsAnswer() {
+		return false
+	}
+	answer := strings.TrimSpace(result.Answer)
+	a.history.add(chatID, api.AskTurn{Role: "user", Text: text}, api.AskTurn{Role: "assistant", Text: answer})
+	a.reply(ctx, chatID, escape(truncateRunes(answer, maxAnswerRunes)))
+	return true
+}
+
+func (a *App) cmdAsk(ctx context.Context, message *telegram.Message, args []string) {
+	text := strings.TrimSpace(strings.Join(args, " "))
+	if text == "" {
+		a.reply(ctx, message.Chat.ID, "Contoh: <code>/ask berapa pengeluaran minggu ini?</code>")
+		return
+	}
+	if !a.answerQuestion(ctx, message, text, true) {
+		a.reply(ctx, message.Chat.ID, "Pertanyaan belum bisa dijawab sekarang. Coba lagi sebentar lagi.")
+	}
 }
 
 func (a *App) sendDraftResult(ctx context.Context, chatID int64, result *api.InterpretResult) {
@@ -412,6 +454,8 @@ func (a *App) handleCommand(ctx context.Context, message *telegram.Message, cmd 
 		a.cmdAccount(ctx, message, cmd.Args)
 	case "add":
 		a.cmdAdd(ctx, message, cmd.Args)
+	case "ask":
+		a.cmdAsk(ctx, message, cmd.Args)
 	case "cat":
 		a.cmdCategory(ctx, message, cmd.Args)
 	case "date":

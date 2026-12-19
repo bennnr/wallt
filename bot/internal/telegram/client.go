@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -58,6 +59,11 @@ func NewClient(token string, logger *log.Logger) *Client {
 		http:   &http.Client{Timeout: 60 * time.Second},
 		logger: logger,
 	}
+}
+
+func (c *Client) WithBaseURL(base string) *Client {
+	c.base = strings.TrimRight(base, "/")
+	return c
 }
 
 func (c *Client) GetUpdates(ctx context.Context, offset int64, timeoutSeconds int) ([]Update, error) {

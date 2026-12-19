@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 type Error struct {
@@ -102,6 +103,21 @@ type Draft struct {
 	CreatedAt  string     `json:"created_at"`
 	ApprovedAt *string    `json:"approved_at"`
 	Rows       []DraftRow `json:"rows"`
+}
+
+type AskTurn struct {
+	Role string `json:"role"`
+	Text string `json:"text"`
+}
+
+type AskResult struct {
+	Kind    string `json:"kind"`
+	Answer  string `json:"answer"`
+	UsedLLM bool   `json:"used_llm"`
+}
+
+func (r *AskResult) IsAnswer() bool {
+	return r != nil && r.Kind == "answer" && strings.TrimSpace(r.Answer) != ""
 }
 
 type InterpretResult struct {

@@ -125,11 +125,13 @@ func (a *App) Handler() http.Handler {
 	mux.Handle("GET /api/backup", private(a.handleBackup))
 	mux.Handle("POST /api/import", private(a.handleImport))
 	mux.Handle("GET /api/stats", private(a.handleStats))
+	mux.Handle("POST /api/ask", private(a.handleAsk))
 
 	bot := func(h http.HandlerFunc) http.Handler { return a.requireBot(h) }
 	mux.Handle("POST /api/bot/link", bot(a.handleBotLink))
 	mux.Handle("GET /api/bot/link-status", bot(a.handleBotLinkStatus))
 	mux.Handle("POST /api/bot/interpret", bot(a.handleBotInterpret))
+	mux.Handle("POST /api/bot/ask", bot(a.handleBotAsk))
 	mux.Handle("GET /api/bot/drafts", bot(a.handleBotListDrafts))
 	mux.Handle("POST /api/bot/drafts/{id}/approve", bot(a.handleBotApproveDraft))
 	mux.Handle("POST /api/bot/drafts/{id}/reject", bot(a.handleBotRejectDraft))

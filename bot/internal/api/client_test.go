@@ -342,3 +342,34 @@ func TestSummaryFlatShape(t *testing.T) {
 		t.Fatalf("Summary() = %+v", summary)
 	}
 }
+
+func TestAsk(t *testing.T) {
+	client := testClient(t, func(writer http.ResponseWriter, request *http.Request) {
+		if request.Method != http.MethodPost || request.URL.Path != "/api/bot/ask" {
+			t.Errorf("unexpected request %s %s", request.Method, request.URL.Path)
+		}
+		assertHeaders(t, request, "42", "99")
+		var body struct {
+			Text    string    `json:"text"`
+			History []AskTurn `json:"history"`
+			Force   bool      `json:"force"`
+		}
+		if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+			t.Errorf("decode body: %v", err)
+		}
+		if body.Text != "berapa pengeluaran hari ini?" || len(body.History) != 1 || body.History[0].Role != "user" || body.Force {
+			t.Errorf("body = %+v", body)
+		}
+		writeJSON(t, writer, http.StatusOK, map[string]any{"kind": "answer", "answer": "Rp125.000", "used_llm": true})
+	})
+	result, err := client.Ask(context.Background(), 42, 99, "berapa pengeluaran hari ini?", []AskTurn{{Role: "user", Text: "halo"}}, false)
+	if err != nil {
+		t.Fatalf("Ask() error = %v", err)
+	}
+	if !result.IsAnswer() || result.Answer != "Rp125.000" || !result.UsedLLM {
+		t.Fatalf("Ask() = %+v", result)
+	}
+	if (&AskResult{Kind: "not_question"}).IsAnswer() {
+		t.Error("not_question must not be an answer")
+	}
+}

@@ -256,6 +256,7 @@ with `code:"not_linked"`.
 | POST | `/api/bot/link` | `{code,telegram_user_id,chat_id,username}` → `{linked:true,user}` |
 | GET | `/api/bot/link-status?telegram_user_id=` | → `{linked,user?}` |
 | POST | `/api/bot/interpret` | `{telegram_user_id,chat_id,text?,image_base64?,mime?,ocr_text?,caption?}` → `{draft,reply}` |
+| POST | `/api/bot/ask` | `{text,history?,force?}` → `{kind:"answer",answer,used_llm}` or `{kind:"not_question"}` (see [Ask](#ask-natural-language-questions)) |
 | GET | `/api/bot/drafts?status=pending` | → `[Draft]` |
 | POST | `/api/bot/drafts/{id}/approve` | `{row_ids?:[],account_id?}` → `{draft,transactions}` |
 | POST | `/api/bot/drafts/{id}/reject` | → `{draft}` |
@@ -277,6 +278,88 @@ with `code:"not_linked"`.
 4. If the LLM is unavailable, use the deterministic Indonesian parser
    (`makan gorengan 20K` → Food 20000, `gaji 12jt` → Gaji 12000000, relative
    dates). Never auto-approve.
+
+## Ask (natural-language questions)
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| POST | `/api/ask` | web session cookie |
+| POST | `/api/bot/ask` | bot headers (`X-Bot-Token` + linked `X-Telegram-Id`) |
+
+Both endpoints share one implementation and answer questions about the ledger
+in plain Indonesian or English, without a command prefix.
+
+Request:
+
+```json
+{"text":"rata-rata pengeluaran minggu ini berapa?",
+ "history":[{"role":"user","text":"berapa pengeluaran hari ini?"},
+            {"role":"assistant","text":"Pengeluaran hari ini Rp125.000 dari 3 transaksi."}],
+ "force":false}
+```
+
+- `text` is required. Texts longer than 1000 characters are treated as
+  transaction input (`not_question`); questions are cut to 500 characters.
+- `history` is optional. Only `user`/`assistant` turns are kept, at most the
+  last 6, each cut to 400 characters. It lets follow-ups such as
+  `kalau minggu lalu?` reuse the previous question.
+- `force: true` skips intent detection and always answers (used by the bot's
+  `/ask` command).
+
+Responses (`200`):
+
+```json
+{"kind":"answer","answer":"Rata-rata pengeluaran per hari minggu ini (14–20 Des 2026): Rp50.000.\nTotal Rp200.000 selama 4 hari (6 transaksi).","used_llm":false}
+```
+
+```json
+{"kind":"not_question"}
+```
+
+`not_question` means the text looks like transaction input; callers should send
+it to `/api/bot/interpret` (or `POST /api/drafts`) exactly as before.
+`used_llm` is `true` only when the final wording came from the LLM.
+Errors: `400` empty text, `401` bad bot token or session, `403 not_linked`.
+
+Pipeline:
+
+1. **Intent.** A rule-based Indonesian/English classifier returns question,
+   transaction, or unknown. Question signals (`?`, `berapa`, `rata-rata`,
+   `how much`, `bandingkan`/`vs`, `ringkasan`/`laporan`, `paling`/`terbesar`,
+   `saldo`, `budget`, `tagihan … belum`, …) win over amounts, so
+   `berapa transaksi di atas 100rb?` is a question while `makan siang 25rb`,
+   `gajian 10jt` and `bensin 50k kemarin` are transactions. Only `unknown`
+   texts are sent to the LLM for classification; without an LLM they are
+   `not_question`.
+2. **Plan.** With an LLM, the question (plus history, today's date in `TZ`,
+   week = Monday–Sunday, and the real category/account names) becomes a strict
+   JSON plan:
+   `{metric,type,from,to,compare_from,compare_to,category,account,group_by,limit,q,min_amount,max_amount}`.
+   `metric` ∈ `sum|count|average_per_day|average_per_transaction|max|min|list|breakdown|compare|balance|bills|budgets|safe_to_spend`;
+   `type` ∈ `expense|income|saving|bill|all`;
+   `group_by` ∈ `none|category|day|week|month|account`. The plan is validated
+   and clamped (ranges ≤ ~3 years, `limit` ≤ 20, names matched
+   case-insensitively; an unknown category becomes a note/merchant search). A
+   rule-based planner handles common phrases (`hari ini`, `kemarin`,
+   `minggu/pekan ini/lalu`, `seminggu`/`sepekan`, `bulan ini/lalu`, `sebulan`,
+   `tahun ini`, `setahun`, `N hari terakhir`, month names, `per kategori`,
+   `terbesar`, `masih aman`/`sisa`/`safe to spend`, …) when the LLM is off or
+   its plan is invalid. Spending words (`jajan`, `belanja`, `boros`, `habis`,
+   `keluarin`, `spent`) and filler words (`ya`, `sih`, `aja`, `gak`, `buat`,
+   `sampai`, `aku`, `tadi`, …) never become a keyword search. The LLM never
+   writes SQL.
+3. **Compute.** Parameterised SQLite reads produce the facts. `expense` means
+   all spending (type `expense` plus `bill`) and is always reported with its
+   split; transfers and savings are never spending. `safe_to_spend` reuses the
+   dashboard summary for that month: `safe_to_spend` ("Aman dibelanjakan"),
+   `net` ("Sisa bulan ini"), unpaid bills and the allocation savings target,
+   plus the days left and a per-day amount for the current month. A baseline
+   (today, this week, this month totals) is always attached.
+4. **Phrase.** With an LLM, the question, facts and history are turned into a
+   short answer that may use only the provided numbers (`Rp1.234.567`). Notes
+   and names are passed as untrusted data. Otherwise, or when the LLM fails or
+   times out (each LLM step is capped at `min(LLM_TIMEOUT, 20s)`), a
+   deterministic Indonesian template answer is returned.
 
 ## Export / import / backup
 

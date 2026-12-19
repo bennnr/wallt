@@ -28,6 +28,11 @@ type testEnv struct {
 
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
+	return newTestEnvWith(t, nil)
+}
+
+func newTestEnvWith(t *testing.T, mutate func(*config.Config)) *testEnv {
+	t.Helper()
 	dir := t.TempDir()
 	cfg := config.Config{
 		Port:          8080,
@@ -46,6 +51,9 @@ func newTestEnv(t *testing.T) *testEnv {
 		SeedOnEmpty:   false,
 		Location:      time.UTC,
 		TZ:            "UTC",
+	}
+	if mutate != nil {
+		mutate(&cfg)
 	}
 	db, err := store.Open(cfg.DBPath)
 	if err != nil {

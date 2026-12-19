@@ -464,6 +464,7 @@ func helpText() string {
 		"<code>/accounts</code> daftar akun\n" +
 		"<code>/account [ID]</code> pilih akun approve\n" +
 		"<code>/add teks</code> catat transaksi dari teks\n" +
+		"<code>/ask pertanyaan</code> tanya data keuangan\n" +
 		"<code>/cat baris kategori</code> ubah kategori baris draft terbaru\n" +
 		"<code>/date baris YYYY-MM-DD</code> ubah tanggal baris\n" +
 		"<code>/amount baris nominal</code> ubah nominal baris\n" +
@@ -472,13 +473,19 @@ func helpText() string {
 		"<code>/rollback [ID]</code> petunjuk rollback lewat web\n" +
 		"<code>/cancel</code> batalkan pilihan akun\n\n" +
 		"Kirim teks bebas (mis. <i>makan siang 25rb</i>) atau foto struk. " +
-		"Semua hasil masuk draft dulu, tidak pernah otomatis disetujui."
+		"Semua hasil masuk draft dulu, tidak pernah otomatis disetujui.\n\n" +
+		"Tanya langsung tanpa perintah, misalnya:\n" +
+		"• <i>berapa pengeluaran hari ini?</i>\n" +
+		"• <i>rata-rata pengeluaran minggu ini berapa?</i>\n" +
+		"• <i>tagihan apa yang belum dibayar?</i>"
 }
 
 func startText(linked bool, publicBaseURL string) string {
 	if linked {
 		return "Halo. Bot wallt siap.\nKetik /help untuk daftar perintah. " +
-			"Kirim teks atau foto struk untuk membuat draft."
+			"Kirim teks atau foto struk untuk membuat draft.\n\n" +
+			"Bisa juga langsung bertanya, misalnya <i>berapa pengeluaran hari ini?</i> " +
+			"atau <i>kategori paling boros bulan ini apa?</i>"
 	}
 	return "Halo. Saya bot wallt.\n\n" + linkInstructions(publicBaseURL)
 }

@@ -53,13 +53,7 @@ func (a *App) handleVoice(ctx context.Context, message *telegram.Message, fileID
 		text += "\n" + caption
 	}
 	a.reply(ctx, message.Chat.ID, "Transkrip: "+escape(cleanText(transcript, 600)))
-
-	result, err := a.api.InterpretText(ctx, message.From.ID, message.Chat.ID, text)
-	if err != nil {
-		a.reportError(ctx, message.Chat.ID, err)
-		return
-	}
-	a.sendDraftResult(ctx, message.Chat.ID, result)
+	a.handleTextInput(ctx, message, text)
 }
 
 func (a *App) transcribe(ctx context.Context, fileID, mime string) (string, error) {

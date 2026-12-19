@@ -90,7 +90,10 @@ func (a *App) handleDashboard(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) buildDashboard(r *http.Request, month string, accountID *int64) (dashboardResponse, error) {
-	ctx := r.Context()
+	return a.dashboardData(r.Context(), month, accountID)
+}
+
+func (a *App) dashboardData(ctx context.Context, month string, accountID *int64) (dashboardResponse, error) {
 	start, end := monthBounds(month, a.cfg.Location)
 	accountClause := ""
 	accountArgs := []any{}

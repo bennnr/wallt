@@ -105,6 +105,19 @@ func (c *Client) interpret(ctx context.Context, telegramID, chatID int64, body i
 	return &result, nil
 }
 
+func (c *Client) Ask(ctx context.Context, telegramID, chatID int64, text string, history []AskTurn, force bool) (*AskResult, error) {
+	body := struct {
+		Text    string    `json:"text"`
+		History []AskTurn `json:"history,omitempty"`
+		Force   bool      `json:"force,omitempty"`
+	}{Text: text, History: history, Force: force}
+	var result AskResult
+	if err := c.do(ctx, http.MethodPost, "/api/bot/ask", telegramID, chatID, body, &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 func (c *Client) Drafts(ctx context.Context, telegramID, chatID int64) ([]Draft, error) {
 	path := "/api/bot/drafts?status=pending"
 	var drafts []Draft

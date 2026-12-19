@@ -152,3 +152,13 @@ func stripCodeFence(s string) string {
 	}
 	return strings.TrimSpace(s)
 }
+
+func ExtractJSONObject(content string) (string, error) {
+	content = stripCodeFence(content)
+	i := strings.Index(content, "{")
+	j := strings.LastIndex(content, "}")
+	if i < 0 || j <= i {
+		return "", errors.New("llm content has no json object")
+	}
+	return content[i : j+1], nil
+}
