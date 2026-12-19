@@ -129,7 +129,6 @@ export default function Review() {
   return (
     <div className="page-stack review-page">
       <PageHeader
-        eyebrow="High-level review"
         title="Resume"
         subtitle="Bandingkan arus kas, alokasi kategori, dan kesehatan tiap bulan dalam satu pandangan."
         actions={

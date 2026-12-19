@@ -343,7 +343,6 @@ export default function Drafts() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Validasi otomatis"
         title="Draft review"
         subtitle="Hasil OCR, LLM, dan Telegram tidak pernah masuk otomatis. Periksa, ubah, lalu setujui."
         actions={

@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import Modal from '../components/Modal.jsx'
 import BillPayModal from '../components/BillPayModal.jsx'
 import Money from '../components/Money.jsx'
@@ -271,17 +272,13 @@ export default function Bills() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Rutin"
         title="Tagihan"
         subtitle="Pantau jatuh tempo, tandai lunas, dan batalkan jika salah bayar."
         actions={
           <>
             <div className="month-switcher glass">
               <button className="icon-button ghost" type="button" aria-label="Bulan sebelumnya" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
-              <label className="month-input-label">
-                <span className="sr-only">Pilih bulan</span>
-                <input type="month" className="month-input" value={month} onChange={(event) => setMonth(event.target.value || currentMonth())} />
-              </label>
+              <MonthPicker value={month} onChange={setMonth} />
               <button className="icon-button ghost" type="button" aria-label="Bulan berikutnya" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={18} /></button>
               <button className="icon-button ghost" type="button" aria-label="Muat ulang" onClick={() => load()} disabled={loading}><RefreshCw size={16} className={loading ? 'spin' : ''} /></button>
             </div>

@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from 'react'
+import { withWave } from '../lib/wave.js'
 
 const ThemeContext = createContext(null)
 const STORAGE_KEY = 'wallt:theme'
 const THEMES = ['emerald', 'frost', 'obsidian']
-const THEME_COLOR = { emerald: '#04140f', frost: '#eef4ff', obsidian: '#0b1220' }
+const THEME_COLOR = { emerald: '#0e201b', frost: '#eef2ef', obsidian: '#0e1626' }
+export const THEME_LABELS = { emerald: 'Hutan', frost: 'Embun', obsidian: 'Malam' }
 
 function initialTheme() {
   if (typeof window === 'undefined') return 'emerald'
@@ -15,7 +17,7 @@ function initialTheme() {
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(initialTheme)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.style.colorScheme = theme === 'frost' ? 'light' : 'dark'
     try {
@@ -28,11 +30,14 @@ export function ThemeProvider({ children }) {
   }, [theme])
 
   const setTheme = useCallback((next) => {
-    setThemeState(THEMES.includes(next) ? next : 'emerald')
+    const target = THEMES.includes(next) ? next : 'emerald'
+    if (target === document.documentElement.dataset.theme) return
+    withWave(() => setThemeState(target))
   }, [])
 
   const toggleTheme = useCallback(() => {
-    setThemeState((current) => THEMES[(THEMES.indexOf(current) + 1) % THEMES.length])
+    const current = THEMES.includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'emerald'
+    withWave(() => setThemeState(THEMES[(THEMES.indexOf(current) + 1) % THEMES.length]))
   }, [])
 
   const value = useMemo(() => ({ theme, themes: THEMES, setTheme, toggleTheme }), [theme, setTheme, toggleTheme])

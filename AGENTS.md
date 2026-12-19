@@ -15,8 +15,13 @@ Cloudflare Tunnel. It replaces a monthly spreadsheet workflow.
 - The web app is same-origin. `web` (nginx) proxies `/api/` and `/uploads/` to
   `api:8080`, so the session cookie stays first-party.
 - Keep each service in its own directory with its own Dockerfile.
-- Every feature must be usable on a 360 px-wide phone. Liquid-glass styling is
-  visual only; it must never hide content or break contrast.
+- Every feature must be usable on a 360 px-wide phone. Run `npm run lint` in
+  `web/`; it catches undefined identifiers that otherwise only fail at runtime.
+- Web design tokens, the app shell and the liquid wave transition live in
+  `web/src/theme.css`; page styles in `web/src/styles.css` read those tokens.
+  Liquid is the only flourish (page/theme wave, dashboard water level). Keep
+  surfaces flat and solid, money in tabular figures, labels in sentence case,
+  and respect `prefers-reduced-motion`.
 - Do not add comments to code unless a non-obvious invariant needs one.
 
 ## Publishing rules (this repository is public)

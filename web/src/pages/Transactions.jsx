@@ -14,10 +14,12 @@ import {
   X,
 } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import TransactionRow from '../components/TransactionRow.jsx'
 import TransactionSheet from '../components/TransactionSheet.jsx'
 import { EmptyState, ErrorState } from '../components/States.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
+import { useMediaQuery } from '../lib/useMediaQuery.js'
 import { useConfirm } from '../context/ConfirmContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { api, errorMessage } from '../lib/api.js'
@@ -57,6 +59,9 @@ function toCSV(items) {
   return `\ufeff${lines.join('\r\n')}`
 }
 
+const MOBILE_QUERY = '(max-width: 640px)'
+const DAY_PREVIEW_ROWS = 3
+
 export default function Transactions() {
   const { push } = useToast()
   const confirm = useConfirm()
@@ -84,8 +89,17 @@ export default function Transactions() {
   const [editing, setEditing] = useState(null)
   const [selected, setSelected] = useState(() => new Set())
   const [exporting, setExporting] = useState(false)
-  const [isMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+  const isMobile = useMediaQuery(MOBILE_QUERY)
   const [expandedDays, setExpandedDays] = useState(() => new Set())
+
+  const toggleDay = useCallback((date) => {
+    setExpandedDays((current) => {
+      const next = new Set(current)
+      if (next.has(date)) next.delete(date)
+      else next.add(date)
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 280)
@@ -314,7 +328,6 @@ export default function Transactions() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Buku besar"
         title="Transaksi"
         subtitle="Cari, saring, dan rapikan catatan tanpa kehilangan konteks."
         actions={
@@ -322,7 +335,7 @@ export default function Transactions() {
             <button className="btn ghost" type="button" onClick={exportCSV} disabled={exporting || !items.length}>
               <Download size={16} /> <span className="desktop-inline">{exporting ? 'Mengekspor…' : 'CSV'}</span>
             </button>
-            <button className="btn primary" type="button" onClick={() => setSheetOpen(true)}>
+            <button className="btn primary desktop-only" type="button" onClick={() => setSheetOpen(true)}>
               <Plus size={16} /> Catat
             </button>
           </>
@@ -356,15 +369,7 @@ export default function Transactions() {
             <SlidersHorizontal size={16} /> Filter
             {activeFilterCount ? <span className="filter-count">{activeFilterCount}</span> : null}
           </button>
-          <label className="month-select-inline">
-            <span className="sr-only">Bulan</span>
-            <input
-              type="month"
-              className="input"
-              value={month}
-              onChange={(event) => changeMonth(event.target.value || currentMonth())}
-            />
-          </label>
+          <MonthPicker variant="boxed" className="month-select-inline" label="Bulan" value={month} onChange={changeMonth} />
         </div>
 
         <div className={`filter-panel${filtersOpen ? ' open' : ''}`}>
@@ -413,11 +418,9 @@ export default function Transactions() {
       ) : null}
 
       <div className="list-summary">
-        <div>
-          <strong>{total}</strong> transaksi · {monthLabel(month)}
-          <span className="summary-sep">·</span>
+        <div className="list-summary-totals">
+          <span><strong>{total}</strong> transaksi</span>
           <span className="income-text">Masuk {formatRupiah(totals.income)}</span>
-          <span className="summary-sep">·</span>
           <span className="expense-text">Keluar {formatRupiah(totals.expense)}</span>
         </div>
         <div className="list-summary-actions">
@@ -486,8 +489,9 @@ export default function Transactions() {
               (sum, tx) => sum + (tx.type === 'expense' || tx.type === 'bill' ? Number(tx.amount) : 0),
               0,
             )
-            const expanded = !isMobile || expandedDays.has(date)
-            const visibleRows = expanded ? rows : rows.slice(0, 3)
+            const collapsible = isMobile && rows.length > DAY_PREVIEW_ROWS
+            const expanded = !collapsible || expandedDays.has(date)
+            const visibleRows = expanded ? rows : rows.slice(0, DAY_PREVIEW_ROWS)
             const hiddenCount = rows.length - visibleRows.length
             return (
               <section className={`day-group${isMobile ? ' mobile-day-group' : ''}`} key={date}>
@@ -498,7 +502,7 @@ export default function Transactions() {
                   </div>
                   <div className="day-head-right">
                     <span className="day-total">Keluar {formatRupiah(dayExpense)}</span>
-                    {isMobile ? (
+                    {collapsible ? (
                       <button className="icon-button ghost day-toggle" type="button" aria-label={expanded ? 'Ringkas hari' : 'Buka hari'} aria-expanded={expanded} onClick={() => toggleDay(date)}>
                         {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                       </button>
@@ -517,9 +521,11 @@ export default function Transactions() {
                       onDelete={removeOne}
                     />
                   ))}
-                  {hiddenCount > 0 ? (
-                    <button className="day-show-more" type="button" onClick={() => toggleDay(date)}>
-                      Lihat {hiddenCount} transaksi lain <ChevronDown size={15} />
+                  {collapsible ? (
+                    <button className="day-show-more" type="button" aria-expanded={expanded} onClick={() => toggleDay(date)}>
+                      {expanded
+                        ? <>Tampilkan lebih sedikit <ChevronUp size={15} /></>
+                        : <>Tampilkan {hiddenCount} transaksi lain <ChevronDown size={15} /></>}
                     </button>
                   ) : null}
                 </div>

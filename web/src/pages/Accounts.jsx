@@ -12,6 +12,7 @@ import {
   WalletCards,
 } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import Modal from '../components/Modal.jsx'
 import Money from '../components/Money.jsx'
 import { EmptyState, ErrorState } from '../components/States.jsx'
@@ -583,15 +584,13 @@ export default function Accounts() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Dompet"
         title="Akun & alokasi"
         subtitle={`Arus masuk dan keluar per akun · ${monthLabel(month)}`}
         actions={
           <>
-            <label className="month-input-label glass">
-              <span className="sr-only">Pilih bulan</span>
-              <input type="month" className="month-input" value={month} max={currentMonth()} onChange={(event) => setMonth(event.target.value || currentMonth())} />
-            </label>
+            <div className="month-switcher">
+              <MonthPicker value={month} max={currentMonth()} onChange={setMonth} />
+            </div>
             <button className="btn ghost" type="button" onClick={() => load()} disabled={loading}>
               <RefreshCw size={16} className={loading ? 'spin' : ''} />
             </button>

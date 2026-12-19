@@ -56,6 +56,14 @@ Things to try:
     http://localhost:8088/api/drafts
   ```
 
+- Ask a question the way the bot does (works without an LLM):
+
+  ```bash
+  curl -s -b /tmp/wallt.cookie -H 'Content-Type: application/json' \
+    -d '{"text":"berapa pengeluaran minggu ini?"}' \
+    http://localhost:8088/api/ask
+  ```
+
 The demo values in `.env.demo` are public. Do not use them for a real
 deployment.
 
@@ -74,11 +82,18 @@ deployment.
   - voice notes/audio/video notes are transcribed locally with whisper.cpp, then
     become reviewable drafts like text
   - bills/photos become reviewable drafts, never silent writes
+  - ask about your data in plain words, no command needed:
+    `berapa pengeluaran hari ini?`, `rata-rata minggu ini?`,
+    `kategori paling boros bulan ini?`, `tagihan yang belum dibayar`.
+    Numbers always come from the database; an optional LLM only words the
+    answer. `/ask` forces question mode.
 - Review inbox: edit each row's date/amount/direction/category, approve selected,
   reject, or roll back an entire approved batch.
 - Optional spreadsheet history import (`tools/`), JSON export and consistent
   SQLite backups.
-- Liquid-glass UI: Emerald (default), Frost and Obsidian themes, usable at 360 px.
+- Calm, mobile-first UI with a liquid wave transition between pages and themes,
+  a "water level" for what is left this month, and three themes (Hutan, Embun,
+  Malam). Bottom navigation on phones, sidebar on desktop, usable at 360 px.
 - Multi-service Compose: `web`, `api`, `bot`, `cloudflared`; Trivy scans.
 
 ## Production setup

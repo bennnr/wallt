@@ -28,7 +28,7 @@ import Modal from '../components/Modal.jsx'
 import { EmptyState, ErrorState } from '../components/States.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { useTheme } from '../context/ThemeContext.jsx'
+import { THEME_LABELS, useTheme } from '../context/ThemeContext.jsx'
 import { useConfirm } from '../context/ConfirmContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { api, errorMessage } from '../lib/api.js'
@@ -187,6 +187,12 @@ function CategoryForm({ open, onClose, initial, onSaved }) {
     </Modal>
   )
 }
+
+const THEME_OPTIONS = [
+  { key: 'emerald', icon: Leaf, description: 'Hijau pinus yang gelap dan tenang.' },
+  { key: 'frost', icon: Sun, description: 'Terang dan sejuk untuk siang hari.' },
+  { key: 'obsidian', icon: Moon, description: 'Biru malam dengan kontras lembut.' },
+]
 
 export default function Settings() {
   const { user, logout } = useAuth()
@@ -352,7 +358,6 @@ export default function Settings() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Sistem"
         title="Pengaturan"
         subtitle="Tautkan Telegram, rapikan kategori, dan unduh cadangan data milikmu."
         actions={
@@ -380,7 +385,7 @@ export default function Settings() {
           <div className="card-head">
             <div>
               <h2><MessageCircle size={18} /> Telegram</h2>
-              <p>Kirim teks atau screenshot mutasi; hasilnya masuk draft.</p>
+              <p>Kirim teks atau screenshot mutasi untuk membuat draft, atau tanya langsung, misalnya “berapa pengeluaran minggu ini?”</p>
             </div>
           </div>
 
@@ -450,21 +455,19 @@ export default function Settings() {
             </div>
           </div>
           <div className="theme-options">
-            <button className={`theme-option${theme === 'frost' ? ' active' : ''}`} type="button" onClick={() => setTheme('frost')}>
-              <span className="theme-preview frost"><Sun size={16} /></span>
-              <span><strong>Frost</strong><span className="tiny muted">Terang, sejuk, kontras lembut.</span></span>
-              {theme === 'frost' ? <Check size={16} /> : null}
-            </button>
-            <button className={`theme-option${theme === 'emerald' ? ' active' : ''}`} type="button" onClick={() => setTheme('emerald')}>
-              <span className="theme-preview emerald"><Leaf size={16} /></span>
-              <span><strong>Emerald</strong><span className="tiny muted">Hijau, segar, liquid glass.</span></span>
-              {theme === 'emerald' ? <Check size={16} /> : null}
-            </button>
-            <button className={`theme-option${theme === 'obsidian' ? ' active' : ''}`} type="button" onClick={() => setTheme('obsidian')}>
-              <span className="theme-preview obsidian"><Moon size={16} /></span>
-              <span><strong>Obsidian</strong><span className="tiny muted">Gelap, fokus, ambient glass.</span></span>
-              {theme === 'obsidian' ? <Check size={16} /> : null}
-            </button>
+            {THEME_OPTIONS.map(({ key, icon: Icon, description }) => (
+              <button
+                key={key}
+                className={`theme-option${theme === key ? ' active' : ''}`}
+                type="button"
+                aria-pressed={theme === key}
+                onClick={() => setTheme(key)}
+              >
+                <span className={`theme-preview ${key}`}><Icon size={16} /></span>
+                <span><strong>{THEME_LABELS[key]}</strong><span className="tiny muted">{description}</span></span>
+                {theme === key ? <Check size={16} /> : null}
+              </button>
+            ))}
           </div>
 
           <div className="settings-divider" />

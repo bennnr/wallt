@@ -16,6 +16,7 @@ import {
   WalletCards,
 } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import Money from '../components/Money.jsx'
 import TransactionRow from '../components/TransactionRow.jsx'
 import TransactionSheet from '../components/TransactionSheet.jsx'
@@ -24,7 +25,7 @@ import { CategoryDonut, DailyChart, WeeklyChart } from '../components/Charts.jsx
 import { EmptyState, ErrorState } from '../components/States.jsx'
 import { SkeletonCard, SkeletonRows } from '../components/Skeleton.jsx'
 import { api, errorMessage } from '../lib/api.js'
-import { currentMonth, monthEndISO, monthLabel, shiftMonth, todayISO } from '../lib/dates.js'
+import { currentMonth, monthEndISO, shiftMonth } from '../lib/dates.js'
 import { formatRupiah, percentOf } from '../lib/money.js'
 import { BILL_STATUS, accountMeta, categoryColor } from '../lib/visuals.jsx'
 
@@ -33,31 +34,57 @@ const SUMMARY_CARDS = [
   { key: 'income', label: 'Pemasukan', icon: ArrowDownLeft, tone: 'positive', mode: 'signed' },
   { key: 'expense', label: 'Pengeluaran', icon: ArrowUpRight, tone: 'negative', mode: 'plain' },
   { key: 'bills', label: 'Tagihan bulan ini', icon: ReceiptText, tone: 'warning', mode: 'plain' },
-  { key: 'saving', label: 'Ditinabung', icon: PiggyBank, tone: 'accent', mode: 'plain' },
+  { key: 'saving', label: 'Ditabung', icon: PiggyBank, tone: 'accent', mode: 'plain' },
   { key: 'safe_to_spend', label: 'Aman dibelanjakan', icon: ShieldCheck, tone: 'positive', mode: 'plain' },
 ]
 
-function SummaryCard({ card, summary, accountCount }) {
-  const value = Number(summary?.[card.key] || 0)
-  const Icon = card.icon
-  let sub = ''
-  if (card.key === 'net') sub = 'Pemasukan − pengeluaran − tagihan − tabungan'
-  else if (card.key === 'income') sub = `Pengeluaran ${formatRupiah(summary?.expense)} bulan ini`
-  else if (card.key === 'expense') sub = `${percentOf(value, summary?.income)}% dari pemasukan`
-  else if (card.key === 'bills') sub = `${accountCount} akun terhubung`
-  else if (card.key === 'saving') sub = 'Transfer ke tabungan'
-  else if (card.key === 'safe_to_spend') sub = 'Setelah tagihan dan target tabungan'
+function statSub(key, summary, accountCount) {
+  if (key === 'income') return `Pengeluaran ${formatRupiah(summary?.expense)} bulan ini`
+  if (key === 'expense') return `${percentOf(Number(summary?.expense || 0), summary?.income)}% dari pemasukan`
+  if (key === 'bills') return `${accountCount} akun terhubung`
+  if (key === 'saving') return 'Transfer ke tabungan'
+  if (key === 'safe_to_spend') return 'Setelah tagihan dan target tabungan'
+  return ''
+}
 
+function StatRow({ card, summary, accountCount }) {
+  const Icon = card.icon
   return (
-    <article className={`glass summary-card tone-${card.tone}`}>
-      <div className="summary-icon">
-        <Icon size={17} />
+    <div className={`stat-row tone-${card.tone}`}>
+      <span className="stat-icon" aria-hidden="true">
+        <Icon size={16} />
+      </span>
+      <div className="stat-copy">
+        <span className="stat-label">{card.label}</span>
+        <span className="stat-sub">{statSub(card.key, summary, accountCount)}</span>
       </div>
-      <div className="summary-copy">
-        <span className="summary-label">{card.label}</span>
-        <strong className="summary-value">{formatRupiah(value)}</strong>
-        <span className="summary-sub">{sub}</span>
+      <strong className="stat-value money">{formatRupiah(Number(summary?.[card.key] || 0))}</strong>
+    </div>
+  )
+}
+
+const WAVE_PATH = 'M0 20 Q75 2 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40 H0Z'
+
+function LiquidHero({ summary }) {
+  const income = Number(summary?.income || 0)
+  const net = Number(summary?.net || 0)
+  const level = income > 0 ? Math.min(1, Math.max(0, net / income)) : 0
+  const pct = Math.round(level * 100)
+  let sub = 'Belum ada pemasukan bulan ini'
+  if (income > 0) sub = net >= 0 ? `${pct}% pemasukan masih tersisa` : `Lewat ${formatRupiah(-net)} dari pemasukan`
+  return (
+    <article className={`dash-hero${net < 0 ? ' is-over' : ''}`} style={{ '--level': level }}>
+      <div className="hero-liquid" aria-hidden="true">
+        <svg className="hero-wave back" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={WAVE_PATH} /></svg>
+        <svg className="hero-wave front" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={WAVE_PATH} /></svg>
+        <span className="hero-body" />
       </div>
+      <div className="hero-copy">
+        <span className="hero-label">Sisa bulan ini</span>
+        <strong className="hero-value money">{formatRupiah(net)}</strong>
+        <span className="hero-sub">{sub}</span>
+      </div>
+      <span className="hero-formula">Pemasukan − pengeluaran − tagihan − tabungan</span>
     </article>
   )
 }
@@ -142,11 +169,21 @@ export default function Dashboard() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Ringkasan"
-        title={monthLabel(month)}
-        subtitle="Arus uang, tagihan, dan ritme harian dalam satu pandangan."
+        title={<MonthPicker variant="title" value={month} max={currentMonth()} onChange={setMonth} label="Bulan ringkasan" />}
         actions={
-          <div className="month-switcher glass">
+          <>
+          {data ? (
+            <label className="account-filter">
+              <span className="sr-only">Filter akun</span>
+              <select className="input compact-select" value={accountId} onChange={(event) => setAccountId(event.target.value)}>
+                <option value="">Semua akun</option>
+                {accounts.map((account) => (
+                  <option key={account.id} value={account.id}>{account.name}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <div className="month-switcher">
             <button
               className="icon-button ghost"
               type="button"
@@ -155,20 +192,11 @@ export default function Dashboard() {
             >
               <ChevronLeft size={18} />
             </button>
-            <label className="month-input-label">
-              <span className="sr-only">Pilih bulan</span>
-              <input
-                type="month"
-                className="month-input"
-                value={month}
-                max={currentMonth()}
-                onChange={(event) => setMonth(event.target.value || currentMonth())}
-              />
-            </label>
             <button
               className="icon-button ghost"
               type="button"
               aria-label="Bulan berikutnya"
+              disabled={isCurrent}
               onClick={() => setMonth(shiftMonth(month, 1))}
             >
               <ChevronRight size={18} />
@@ -188,6 +216,7 @@ export default function Dashboard() {
               <RefreshCw size={16} className={loading ? 'spin' : ''} />
             </button>
           </div>
+          </>
         }
       />
 
@@ -223,21 +252,13 @@ export default function Dashboard() {
 
       {data ? (
         <>
-          <div className="accounts-filter-row">
-            <span className="tiny muted">Filter akun</span>
-            <select className="input compact-select" value={accountId} onChange={(event) => setAccountId(event.target.value)}>
-              <option value="">Semua akun</option>
-              {accounts.map((account) => (
-                <option key={account.id} value={account.id}>{account.name}</option>
+          <section className="dash-top" id="dash-summary" aria-label="Ringkasan keuangan">
+            <LiquidHero summary={summaries} />
+            <div className="glass stat-list">
+              {SUMMARY_CARDS.filter((card) => card.key !== 'net' && (isCurrent || card.key !== 'safe_to_spend')).map((card) => (
+                <StatRow key={card.key} card={card} summary={summaries} accountCount={accounts.length} />
               ))}
-            </select>
-            <span className="tiny muted">Bulan berjalan · {todayISO()}</span>
-          </div>
-
-          <section className="summary-grid" id="dash-summary" aria-label="Ringkasan keuangan">
-            {SUMMARY_CARDS.filter((card) => isCurrent || card.key !== 'safe_to_spend').map((card) => (
-              <SummaryCard key={card.key} card={card} summary={summaries} accountCount={accounts.length} />
-            ))}
+            </div>
           </section>
 
           {data.insights?.length ? (

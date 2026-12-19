@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
 import { errorMessage } from '../lib/api.js'
 
+const WAVE_PATH = 'M0 20 Q75 2 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40 H0Z'
+
 export default function Login() {
   const { login } = useAuth()
   const { theme, toggleTheme } = useTheme()
@@ -48,11 +50,10 @@ export default function Login() {
 
   return (
     <div className="login-shell login-simple">
-      <div className="ambient" aria-hidden="true">
-        <span className="blob blob-a" />
-        <span className="blob blob-b" />
-        <span className="blob blob-c" />
-        <span className="noise" />
+      <div className="login-liquid" aria-hidden="true">
+        <svg className="hero-wave back" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={WAVE_PATH} /></svg>
+        <svg className="hero-wave front" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={WAVE_PATH} /></svg>
+        <span className="hero-body" />
       </div>
 
       <button

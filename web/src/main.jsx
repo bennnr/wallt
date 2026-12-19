@@ -6,6 +6,8 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { ConfirmProvider } from './context/ConfirmContext.jsx'
+import '@fontsource-variable/plus-jakarta-sans'
+import './theme.css'
 import './styles.css'
 
 createRoot(document.getElementById('root')).render(
@@ -14,7 +16,7 @@ createRoot(document.getElementById('root')).render(
       <ToastProvider>
         <AuthProvider>
           <ConfirmProvider>
-            <BrowserRouter>
+            <BrowserRouter useTransitions={false}>
               <App />
             </BrowserRouter>
           </ConfirmProvider>

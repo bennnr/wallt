@@ -129,7 +129,7 @@ export default function Users() {
   if (!isOwner) {
     return (
       <div className="page-stack">
-        <PageHeader eyebrow="Sistem" title="Pengguna admin" subtitle="Hanya owner yang dapat mengelola pengguna." />
+        <PageHeader title="Pengguna admin" subtitle="Hanya owner yang dapat mengelola pengguna." />
         <div className="glass card">
           <EmptyState icon={LockKeyhole} title="Akses terbatas" message="Halaman ini hanya tersedia untuk owner." />
         </div>
@@ -140,7 +140,6 @@ export default function Users() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Sistem"
         title="Pengguna admin"
         subtitle="Tambahkan admin untuk membantu input. Semua admin berbagi satu ledger, jadi data langsung terlihat bersama."
         actions={

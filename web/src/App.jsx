@@ -1,21 +1,23 @@
-import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Logo from './components/Logo.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 import Login from './pages/Login.jsx'
+import { pages } from './routes.js'
 
-const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
-const Review = lazy(() => import('./pages/Review.jsx'))
-const UsersPage = lazy(() => import('./pages/Users.jsx'))
-const Transactions = lazy(() => import('./pages/Transactions.jsx'))
-const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'))
-const Accounts = lazy(() => import('./pages/Accounts.jsx'))
-const Budgets = lazy(() => import('./pages/Budgets.jsx'))
-const Bills = lazy(() => import('./pages/Bills.jsx'))
-const Drafts = lazy(() => import('./pages/Drafts.jsx'))
-const Settings = lazy(() => import('./pages/Settings.jsx'))
+const {
+  Dashboard,
+  Review,
+  Users: UsersPage,
+  Transactions,
+  CalendarPage,
+  Accounts,
+  Budgets,
+  Bills,
+  Drafts,
+  Settings,
+} = pages
 
 function Splash({ message = 'Menyiapkan wallt…' }) {
   return (

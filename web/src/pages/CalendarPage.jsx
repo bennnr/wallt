@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, CircleDot, NotebookPen, Plus, RefreshCw, ReceiptText } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import Modal from '../components/Modal.jsx'
 import TransactionRow from '../components/TransactionRow.jsx'
 import TransactionSheet from '../components/TransactionSheet.jsx'
@@ -168,7 +169,6 @@ export default function CalendarPage() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Ritme harian"
         title="Kalender"
         subtitle="Lihat pola belanja per hari, catatan, dan pekan dalam satu grid."
         actions={
@@ -176,10 +176,7 @@ export default function CalendarPage() {
             <button className="icon-button ghost" type="button" aria-label="Bulan sebelumnya" onClick={() => setMonth(shiftMonth(month, -1))}>
               <ChevronLeft size={18} />
             </button>
-            <label className="month-input-label">
-              <span className="sr-only">Pilih bulan</span>
-              <input type="month" className="month-input" value={month} onChange={(event) => setMonth(event.target.value || currentMonth())} />
-            </label>
+            <MonthPicker value={month} onChange={setMonth} />
             <button className="icon-button ghost" type="button" aria-label="Bulan berikutnya" onClick={() => setMonth(shiftMonth(month, 1))}>
               <ChevronRight size={18} />
             </button>

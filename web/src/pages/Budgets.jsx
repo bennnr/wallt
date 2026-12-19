@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Percent, PiggyBank, Plus, RefreshCw, Save, Target, Trash2, TriangleAlert } from 'lucide-react'
 import PageHeader from '../components/PageHeader.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { EmptyState, ErrorState } from '../components/States.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
 import { useConfirm } from '../context/ConfirmContext.jsx'
@@ -289,7 +290,6 @@ export default function Budgets() {
   return (
     <div className="page-stack">
       <PageHeader
-        eyebrow="Batas belanja"
         title="Budget"
         subtitle="Tentukan plafon tetap atau persentase dari akun pemasukan utama."
         actions={
@@ -297,10 +297,7 @@ export default function Budgets() {
             <button className="icon-button ghost" type="button" aria-label="Bulan sebelumnya" onClick={() => setMonth(shiftMonth(month, -1))}>
               <ChevronLeft size={18} />
             </button>
-            <label className="month-input-label">
-              <span className="sr-only">Pilih bulan</span>
-              <input type="month" className="month-input" value={month} onChange={(event) => setMonth(event.target.value || currentMonth())} />
-            </label>
+            <MonthPicker value={month} onChange={setMonth} />
             <button className="icon-button ghost" type="button" aria-label="Bulan berikutnya" onClick={() => setMonth(shiftMonth(month, 1))}>
               <ChevronRight size={18} />
             </button>
