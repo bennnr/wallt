@@ -99,7 +99,8 @@ your bot.
 More: [deployment and tunnel](docs/DEPLOY.md) · [API contract](docs/API.md) ·
 [architecture](docs/ARCHITECTURE.md) · [security](docs/SECURITY.md) ·
 [host hardening](docs/HARDENING.md) · [features](docs/FEATURES.md) ·
-[history import](docs/HISTORY_IMPORT.md).
+[history import](docs/HISTORY_IMPORT.md) ·
+[development workflow](docs/DEVELOPMENT.md).
 
 ## Stack
 
@@ -135,6 +136,15 @@ python3 tools/verify_seed.py
 
 ## Data and privacy
 
-The repository contains no real financial data or credentials. All state lives
+The repository contains no real financial data or credentials, and a secret
+guard (`scripts/check-secrets.sh`, run by git hooks) keeps it that way. All state lives
 in the `wallt-data` Docker volume (`/data/wallt.db`, uploads). Never commit
 `.env`, `*.db`, uploads, backups or tunnel credentials.
+
+## License
+
+Copyright © 2026 bennnr. All rights reserved.
+
+The source code is published for viewing and reference. No license is granted
+to copy, modify, host, redistribute or offer this software as a service. Open
+an issue if you would like permission.

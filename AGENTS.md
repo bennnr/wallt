@@ -19,6 +19,22 @@ Cloudflare Tunnel. It replaces a monthly spreadsheet workflow.
   visual only; it must never hide content or break contrast.
 - Do not add comments to code unless a non-obvious invariant needs one.
 
+## Publishing rules (this repository is public)
+
+- Treat every tracked file as published to the whole internet.
+- Real secrets live only in `.env`. Real data, exports and notes about a
+  specific server live only in `private/`. Both are gitignored.
+- Never put real domains, server IPs, tunnel IDs, bot/account names, personal
+  names, workbook file names or real amounts in code, docs, tests or fixtures.
+  Use `wallt.example.com`, `localhost`, made-up round numbers and the fictional
+  demo ledger instead.
+- Change demo data only through `tools/make_demo_seed.py`; never copy real
+  exports into `seed/` or `server/internal/seed/`.
+- Run `scripts/check-secrets.sh all` before committing. The hooks
+  (`make hooks`) run it on every commit and push; never bypass them with
+  `--no-verify`.
+- If a secret is ever committed or pushed: rotate it first, then clean history.
+
 ## Layout
 
 ```

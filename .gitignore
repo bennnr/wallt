@@ -1,4 +1,7 @@
-# secrets and local state
+# secrets and local state (this repo is public: see AGENTS.md)
+private/
+/import/
+/history/
 .env
 .env.*
 !.env.example

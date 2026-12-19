@@ -45,6 +45,8 @@ services:
   web:
     build:
       context: ./web
+      args:
+        VITE_PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8088}
     image: wallt-web:local
     depends_on:
       api:
