@@ -121,7 +121,7 @@ More: [deployment and tunnel](docs/DEPLOY.md) · [API contract](docs/API.md) ·
 
 | Layer | Choice |
 | --- | --- |
-| Web | React + Vite, Recharts, custom liquid-glass CSS, nginx |
+| Web | React + Vite, Recharts, custom CSS with a View Transitions liquid wave, nginx |
 | API | Go 1.26, stdlib HTTP, SQLite (WAL, pure-Go driver), JWT |
 | Bot | Go, Telegram long polling, optional Tesseract fallback, whisper.cpp |
 | LLM | Any OpenAI-compatible endpoint (optional); rule-based fallback |

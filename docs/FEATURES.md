@@ -13,7 +13,7 @@ Requirement → implementation. Useful for acceptance testing.
 | Dashboard drill-down | category donut and weekly bars link to pre-filtered transactions |
 | Daily cashflow | chart shows expenses only (income is monthly) |
 | Monthly recurring categories/bills | seeded categories + `/bills` recurring bills, pay/unpay, due status |
-| Liquid-glass Apple look, green theme | `web/src/styles.css` token blocks; **Emerald** default plus Frost/Obsidian in Settings |
+| Calm design with a liquid wave transition, green theme | `web/src/theme.css` tokens and wave; **Hutan** default plus Embun/Malam in Settings |
 | Go + Docker Compose deployment | `server/`, `docker-compose.yml`, per-service Dockerfiles |
 | Cloudflare Tunnel at `wallt.example.com` | `cloudflared` service; target `http://web:8080` |
 | Trivy image scanning | `scripts/scan.ps1`, `.sh`, `docs/SECURITY.md`, reports |

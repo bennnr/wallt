@@ -80,12 +80,20 @@ Never commit `.env` files.
 
 ## Design notes
 
-- Liquid-glass surfaces use `backdrop-filter: blur(28px) saturate(180%)`,
-  layered inner highlights, gradient borders, animated ambient blobs, and a
-  subtle noise layer.
-- Themes: `obsidian` (default dark) and `frost`; the choice is persisted in
-  local storage and applied before interaction through `data-theme`.
-- System font stack with tabular numerals for money.
+- Tokens, the app shell and the liquid wave live in `src/theme.css`; page
+  styles in `src/styles.css` read those tokens. Surfaces are flat and solid;
+  liquid is the only flourish.
+- Page and theme changes run inside a View Transition: the new screen rises
+  behind a wavy waterline (`withWave` in `src/lib/wave.js`). Browsers without
+  View Transitions, or with reduced motion requested, switch instantly.
+- The dashboard's "Sisa bulan ini" fills with liquid to the share of income
+  still left this month.
+- Themes: Hutan (`emerald`, default), Embun (`frost`, light) and Malam
+  (`obsidian`); the choice is persisted in local storage and applied before
+  first paint through `data-theme`.
+- Plus Jakarta Sans (bundled through `@fontsource-variable`), tabular numerals
+  for money, sentence-case labels.
+- `npm run lint` (also run by `npm run build`) fails on undefined identifiers.
 - Responsive from 320 px: desktop sidebar, mobile bottom navigation with center
   quick-add action, safe-area insets, and no horizontal overflow.
 - Modal focus trapping, Escape to close, visible focus rings, labelled controls,

@@ -32,13 +32,14 @@ Audited 2026-11-29 against the live app with Chrome mobile emulation:
 - Dashboard gets a compact section switcher: Ringkasan, Grafik, Akun, Tagihan,
   Terbaru.
 - Transactions day groups now collapse to the first 3 rows per day with
-  “Lihat N transaksi lain”; each day has an expand/collapse control.
+  “Tampilkan N transaksi lain” and “Tampilkan lebih sedikit”; days with more
+  than three rows have an expand/collapse control.
 - Floating scroll-to-top button appears after scrolling; smooth scroll respects
   `prefers-reduced-motion`.
 - Bottom nav, buttons and cards use tap-highlight suppression and
   `touch-action: manipulation`.
 - PWA metadata: standalone display, apple-mobile-web-app meta, shortcuts for
-  “Catat transaksi” and “Resume bulanan”, emerald theme color.
+  “Catat transaksi” and “Resume bulanan”, Hutan theme color.
 
 ## Result
 
