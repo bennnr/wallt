@@ -19,7 +19,7 @@
   --blur: blur(18px) saturate(150%);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sidebar-w: 252px;
-  --content-max: 1240px;
+  --content-max: 1680px;
   --appbar-h: 56px;
   --bottom-nav-h: 64px;
   --wave-ms: 760ms;
@@ -678,6 +678,7 @@ code {
 .page {
   width: 100%;
   max-width: var(--content-max);
+  margin-inline: auto;
   padding: 8px 16px calc(var(--bottom-nav-h) + 36px + env(safe-area-inset-bottom));
 }
 
