@@ -1,0 +1,9 @@
+.git
+.env
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+uploads
+data
+README.md

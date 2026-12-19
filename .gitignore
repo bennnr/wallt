@@ -1,0 +1,38 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+!.env.demo
+list
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+uploads/
+backups/
+seed/*.db
+seed/*.png
+
+# builds and deps
+server/wallt-api
+server/wallt-import
+server/bin/
+bot/wallt-bot
+bot/bin/
+web/node_modules/
+web/dist/
+web/.vite/
+
+# tooling
+.trivy/
+*.sarif
+*.log
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+deploy/cloudflare/credentials.json
+deploy/cloudflare/config.yml

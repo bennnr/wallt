@@ -1,0 +1,32 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wl-bg" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102f24"/>
+      <stop offset="0.55" stop-color="#061c14"/>
+      <stop offset="1" stop-color="#03120d"/>
+    </linearGradient>
+    <linearGradient id="wl-pixel" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d1fae5"/>
+      <stop offset="0.55" stop-color="#6ee7b7"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#wl-bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#6ee7b7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <rect x="8" y="8" width="48" height="20" rx="10" fill="#6ee7b7" fill-opacity="0.06"/>
+  <g fill="url(#wl-pixel)" shape-rendering="crispEdges">
+    <rect x="10.25" y="10.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="46.25" y="10.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="10.25" y="19.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="46.25" y="19.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="10.25" y="28.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="28.25" y="28.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="46.25" y="28.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="10.25" y="37.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="19.25" y="37.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="37.25" y="37.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="46.25" y="37.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="19.25" y="46.25" width="7.5" height="7.5" rx="1"/>
+    <rect x="37.25" y="46.25" width="7.5" height="7.5" rx="1"/>
+  </g>
+</svg>

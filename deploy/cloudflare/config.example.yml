@@ -1,0 +1,12 @@
+# Example for a locally managed tunnel. Copy to config.yml only if you are not
+# using the Cloudflare dashboard "Public Hostname" flow. Never commit credentials.
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: wallt.example.com
+    service: http://web:8080
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+  - service: http_status:404

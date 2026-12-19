@@ -1,0 +1,2226 @@
+{
+  "version": 1,
+  "source": "demo (tools/make_demo_seed.py, fictional data)",
+  "generated_at": "2026-12-18T00:00:00Z",
+  "months": {
+    "2026-09": {
+      "expense": 4595000,
+      "income": 10750000,
+      "saving": 1500000,
+      "bills": 1206000
+    },
+    "2026-10": {
+      "expense": 5066500,
+      "income": 10000000,
+      "saving": 1000000,
+      "bills": 1130000
+    },
+    "2026-11": {
+      "expense": 5006500,
+      "income": 10000000,
+      "saving": 1000000,
+      "bills": 1284000
+    },
+    "2026-12": {
+      "expense": 2446000,
+      "income": 11500000,
+      "saving": 1250000,
+      "bills": 1215000
+    }
+  },
+  "categories": [
+    {
+      "name": "Food",
+      "upper": "FOOD",
+      "group": "Living",
+      "description": "Makan, jajan, kopi dan pesan antar",
+      "kind": "expense"
+    },
+    {
+      "name": "Transport",
+      "upper": "TRANSPORT",
+      "group": "Living",
+      "description": "Ojol, bensin, parkir, transportasi umum",
+      "kind": "expense"
+    },
+    {
+      "name": "Home Essential",
+      "upper": "HOME ESSENTIAL",
+      "group": "Living",
+      "description": "Kebutuhan rumah tangga dan perbaikan kecil",
+      "kind": "expense"
+    },
+    {
+      "name": "Skincare",
+      "upper": "SKINCARE",
+      "group": "Living",
+      "description": "Perawatan diri",
+      "kind": "expense"
+    },
+    {
+      "name": "Groceries",
+      "upper": "GROCERIES",
+      "group": "Living",
+      "description": "Belanja dapur mingguan",
+      "kind": "expense"
+    },
+    {
+      "name": "Entertain",
+      "upper": "ENTERTAIN",
+      "group": "Lifestyle",
+      "description": "Hiburan, nonton, nongkrong",
+      "kind": "expense"
+    },
+    {
+      "name": "Shopping",
+      "upper": "SHOPPING",
+      "group": "Lifestyle",
+      "description": "Pakaian, gadget, barang non-rutin",
+      "kind": "expense"
+    },
+    {
+      "name": "Family",
+      "upper": "FAMILY",
+      "group": "Family",
+      "description": "Kebutuhan dan hadiah untuk keluarga",
+      "kind": "expense"
+    },
+    {
+      "name": "Etc",
+      "upper": "ETC",
+      "group": "Other",
+      "description": "Pengeluaran lain-lain",
+      "kind": "expense"
+    },
+    {
+      "name": "Gaji",
+      "upper": "GAJI",
+      "group": "Income",
+      "description": "Gaji bulanan",
+      "kind": "income"
+    },
+    {
+      "name": "Lembur",
+      "upper": "LEMBUR",
+      "group": "Income",
+      "description": "Uang lembur",
+      "kind": "income"
+    },
+    {
+      "name": "Bonus",
+      "upper": "BONUS",
+      "group": "Income",
+      "description": "Bonus dan THR",
+      "kind": "income"
+    },
+    {
+      "name": "Income Etc",
+      "upper": "INCOME ETC",
+      "group": "Income",
+      "description": "Pemasukan lain",
+      "kind": "income"
+    },
+    {
+      "name": "Savings",
+      "upper": "SAVINGS",
+      "group": "Savings",
+      "description": "Setoran ke rekening tabungan",
+      "kind": "saving"
+    },
+    {
+      "name": "Bills",
+      "upper": "BILLS",
+      "group": "Bills",
+      "description": "Tagihan bulanan",
+      "kind": "expense"
+    },
+    {
+      "name": "Gym",
+      "upper": "GYM",
+      "group": "Bills",
+      "description": "Tagihan Gym",
+      "kind": "expense"
+    },
+    {
+      "name": "Listrik",
+      "upper": "LISTRIK",
+      "group": "Bills",
+      "description": "Tagihan Listrik",
+      "kind": "expense"
+    },
+    {
+      "name": "Internet",
+      "upper": "INTERNET",
+      "group": "Bills",
+      "description": "Tagihan Internet",
+      "kind": "expense"
+    },
+    {
+      "name": "Cloud Storage",
+      "upper": "CLOUD STORAGE",
+      "group": "Bills",
+      "description": "Tagihan Cloud Storage",
+      "kind": "expense"
+    },
+    {
+      "name": "Air PDAM",
+      "upper": "AIR PDAM",
+      "group": "Bills",
+      "description": "Tagihan Air PDAM",
+      "kind": "expense"
+    },
+    {
+      "name": "Streaming",
+      "upper": "STREAMING",
+      "group": "Bills",
+      "description": "Tagihan Streaming",
+      "kind": "expense"
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Utama",
+      "type": "bank",
+      "institution": "Bank Demo",
+      "color": "#7dd3fc",
+      "initial_balance": 2500000,
+      "goal_amount": 0,
+      "sort_order": 1
+    },
+    {
+      "name": "Dompet Digital",
+      "type": "ewallet",
+      "institution": "Demo Pay",
+      "color": "#c4b5fd",
+      "initial_balance": 350000,
+      "goal_amount": 0,
+      "sort_order": 2
+    },
+    {
+      "name": "Tabungan",
+      "type": "savings",
+      "institution": "Bank Demo",
+      "color": "#86efac",
+      "initial_balance": 5000000,
+      "goal_amount": 25000000,
+      "sort_order": 3
+    },
+    {
+      "name": "Tunai",
+      "type": "cash",
+      "institution": "",
+      "color": "#fcd34d",
+      "initial_balance": 200000,
+      "goal_amount": 0,
+      "sort_order": 4
+    }
+  ],
+  "transactions": [
+    {
+      "date": "2026-09-01",
+      "type": "income",
+      "category": "Gaji",
+      "amount": 10000000,
+      "note": "Gaji bulanan",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-01",
+      "type": "income",
+      "category": "Lembur",
+      "amount": 750000,
+      "note": "Lembur proyek",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-01",
+      "type": "expense",
+      "category": "Gym",
+      "amount": 250000,
+      "note": "Tagihan Gym",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-01",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 137000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-02",
+      "type": "saving",
+      "category": "Savings",
+      "amount": 1500000,
+      "note": "Setoran tabungan rutin",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-02",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 59000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-02",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 38000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-02",
+      "type": "expense",
+      "category": "Food",
+      "amount": 29000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-03",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 53000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-04",
+      "type": "expense",
+      "category": "Food",
+      "amount": 63000,
+      "note": "Nasi padang",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-04",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 19000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-05",
+      "type": "expense",
+      "category": "Listrik",
+      "amount": 346000,
+      "note": "Tagihan Listrik",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-05",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 19000,
+      "note": "KRL",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-06",
+      "type": "expense",
+      "category": "Food",
+      "amount": 62000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-06",
+      "type": "expense",
+      "category": "Food",
+      "amount": 66000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-06",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 59000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-07",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 164000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-07",
+      "type": "expense",
+      "category": "Food",
+      "amount": 76000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-07",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 46000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-08",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 153000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-09",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 122000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-10",
+      "type": "expense",
+      "category": "Internet",
+      "amount": 330000,
+      "note": "Tagihan Internet",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-10",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 150000,
+      "note": "Konser kecil",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-11",
+      "type": "expense",
+      "category": "Food",
+      "amount": 54000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-11",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 54000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-11",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 37000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-12",
+      "type": "expense",
+      "category": "Cloud Storage",
+      "amount": 49000,
+      "note": "Tagihan Cloud Storage",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 73500,
+      "note": "Martabak",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-12",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 112000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-13",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 304000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-13",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 28000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-14",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 38000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-14",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 313000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-15",
+      "type": "expense",
+      "category": "Air PDAM",
+      "amount": 166000,
+      "note": "Tagihan Air PDAM",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-15",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 71000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-16",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 195000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-16",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 280000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-17",
+      "type": "expense",
+      "category": "Food",
+      "amount": 25500,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-18",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84500,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-19",
+      "type": "expense",
+      "category": "Food",
+      "amount": 77500,
+      "note": "Martabak",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-19",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 329000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-20",
+      "type": "expense",
+      "category": "Streaming",
+      "amount": 65000,
+      "note": "Tagihan Streaming",
+      "source": "demo:2026-09",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-09-20",
+      "type": "expense",
+      "category": "Food",
+      "amount": 79500,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-20",
+      "type": "expense",
+      "category": "Food",
+      "amount": 35000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-20",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 450000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-21",
+      "type": "expense",
+      "category": "Food",
+      "amount": 63000,
+      "note": "Kopi pagi",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-21",
+      "type": "expense",
+      "category": "Food",
+      "amount": 21500,
+      "note": "Makan siang",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-22",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 90000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-22",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 38000,
+      "note": "Parkir",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-23",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 49000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-24",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 31000,
+      "note": "Tol",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-25",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 67000,
+      "note": "Minimarket",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-26",
+      "type": "expense",
+      "category": "Food",
+      "amount": 21000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-27",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 11000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-28",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 55000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-29",
+      "type": "expense",
+      "category": "Food",
+      "amount": 25000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-29",
+      "type": "expense",
+      "category": "Food",
+      "amount": 48500,
+      "note": "Kopi pagi",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-30",
+      "type": "expense",
+      "category": "Food",
+      "amount": 76500,
+      "note": "Martabak",
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-09-30",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 43000,
+      "note": null,
+      "source": "demo:2026-09"
+    },
+    {
+      "date": "2026-10-01",
+      "type": "income",
+      "category": "Gaji",
+      "amount": 10000000,
+      "note": "Gaji bulanan",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-01",
+      "type": "expense",
+      "category": "Gym",
+      "amount": 250000,
+      "note": "Tagihan Gym",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-01",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 60000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-01",
+      "type": "expense",
+      "category": "Skincare",
+      "amount": 86000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-02",
+      "type": "saving",
+      "category": "Savings",
+      "amount": 1000000,
+      "note": "Setoran tabungan rutin",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-02",
+      "type": "expense",
+      "category": "Food",
+      "amount": 83500,
+      "note": "Martabak",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-03",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 340000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-03",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 338000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-03",
+      "type": "expense",
+      "category": "Food",
+      "amount": 27500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-04",
+      "type": "expense",
+      "category": "Family",
+      "amount": 135000,
+      "note": "Makan keluarga",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-05",
+      "type": "expense",
+      "category": "Listrik",
+      "amount": 321000,
+      "note": "Tagihan Listrik",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-05",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 27000,
+      "note": "Parkir",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-06",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47500,
+      "note": "Nasi padang",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-07",
+      "type": "expense",
+      "category": "Food",
+      "amount": 45000,
+      "note": "Makan siang",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-07",
+      "type": "expense",
+      "category": "Food",
+      "amount": 59500,
+      "note": "Sarapan bubur",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-08",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 49000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-08",
+      "type": "expense",
+      "category": "Food",
+      "amount": 42500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-09",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 97000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-09",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-10",
+      "type": "expense",
+      "category": "Internet",
+      "amount": 330000,
+      "note": "Tagihan Internet",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-10",
+      "type": "expense",
+      "category": "Food",
+      "amount": 18000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-10",
+      "type": "expense",
+      "category": "Food",
+      "amount": 30500,
+      "note": "Sarapan bubur",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-11",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-11",
+      "type": "expense",
+      "category": "Family",
+      "amount": 170000,
+      "note": "Kado ulang tahun",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-12",
+      "type": "expense",
+      "category": "Cloud Storage",
+      "amount": 49000,
+      "note": "Tagihan Cloud Storage",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 53500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-13",
+      "type": "expense",
+      "category": "Food",
+      "amount": 68500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-13",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 21000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-14",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 180000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-14",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 90000,
+      "note": "Sabun dan deterjen",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-14",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 30000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-15",
+      "type": "expense",
+      "category": "Air PDAM",
+      "amount": 115000,
+      "note": "Tagihan Air PDAM",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-15",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 42000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-16",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 30000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-16",
+      "type": "expense",
+      "category": "Food",
+      "amount": 46000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-17",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 254000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-18",
+      "type": "expense",
+      "category": "Family",
+      "amount": 315000,
+      "note": "Kirim ke orang tua",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-18",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 147000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-19",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 192000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-19",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 19000,
+      "note": "KRL",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-19",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 43000,
+      "note": "Parkir",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-20",
+      "type": "expense",
+      "category": "Streaming",
+      "amount": 65000,
+      "note": "Tagihan Streaming",
+      "source": "demo:2026-10",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-10-20",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 44000,
+      "note": "Parkir",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-21",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 323000,
+      "note": "Belanja mingguan",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-22",
+      "type": "expense",
+      "category": "Food",
+      "amount": 63500,
+      "note": "Bakso",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-22",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 51000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-22",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 16000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-23",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 52000,
+      "note": "Tol",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-23",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 95000,
+      "note": "Galon",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-24",
+      "type": "expense",
+      "category": "Food",
+      "amount": 16000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-24",
+      "type": "expense",
+      "category": "Skincare",
+      "amount": 148000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-25",
+      "type": "expense",
+      "category": "Food",
+      "amount": 37500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-25",
+      "type": "expense",
+      "category": "Food",
+      "amount": 29500,
+      "note": "Makan siang",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-25",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 51000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-26",
+      "type": "expense",
+      "category": "Food",
+      "amount": 34500,
+      "note": "Martabak",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-26",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 30000,
+      "note": "Ojol ke kantor",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-27",
+      "type": "expense",
+      "category": "Food",
+      "amount": 30000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-28",
+      "type": "expense",
+      "category": "Food",
+      "amount": 60500,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-28",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 349000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-29",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 99000,
+      "note": "Gas LPG",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-30",
+      "type": "expense",
+      "category": "Food",
+      "amount": 57000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-31",
+      "type": "expense",
+      "category": "Food",
+      "amount": 43000,
+      "note": "Bakso",
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-10-31",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 119000,
+      "note": null,
+      "source": "demo:2026-10"
+    },
+    {
+      "date": "2026-11-01",
+      "type": "income",
+      "category": "Gaji",
+      "amount": 10000000,
+      "note": "Gaji bulanan",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-01",
+      "type": "expense",
+      "category": "Gym",
+      "amount": 250000,
+      "note": "Tagihan Gym",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-01",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 31000,
+      "note": "Parkir",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-01",
+      "type": "expense",
+      "category": "Skincare",
+      "amount": 107000,
+      "note": "Facial wash",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-01",
+      "type": "expense",
+      "category": "Food",
+      "amount": 44500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-02",
+      "type": "saving",
+      "category": "Savings",
+      "amount": 1000000,
+      "note": "Setoran tabungan rutin",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-02",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 25000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-02",
+      "type": "expense",
+      "category": "Food",
+      "amount": 66000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-03",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 222000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-03",
+      "type": "expense",
+      "category": "Food",
+      "amount": 78000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-03",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 500000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-04",
+      "type": "expense",
+      "category": "Food",
+      "amount": 57000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-04",
+      "type": "expense",
+      "category": "Food",
+      "amount": 37000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-04",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-05",
+      "type": "expense",
+      "category": "Listrik",
+      "amount": 433000,
+      "note": "Tagihan Listrik",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-05",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 33000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-05",
+      "type": "expense",
+      "category": "Food",
+      "amount": 49000,
+      "note": "Makan siang",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-06",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 179000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-07",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 16000,
+      "note": "Ojol ke kantor",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-08",
+      "type": "expense",
+      "category": "Food",
+      "amount": 54500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-08",
+      "type": "expense",
+      "category": "Food",
+      "amount": 81500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-09",
+      "type": "expense",
+      "category": "Food",
+      "amount": 20500,
+      "note": "Bakso",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-09",
+      "type": "expense",
+      "category": "Food",
+      "amount": 44500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-09",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 94000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-10",
+      "type": "expense",
+      "category": "Internet",
+      "amount": 330000,
+      "note": "Tagihan Internet",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-10",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-10",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 12000,
+      "note": "Parkir",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-11",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-12",
+      "type": "expense",
+      "category": "Cloud Storage",
+      "amount": 49000,
+      "note": "Tagihan Cloud Storage",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 66000,
+      "note": "Sarapan bubur",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 67500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-13",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 202000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-13",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 75000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-13",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 72000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-14",
+      "type": "expense",
+      "category": "Food",
+      "amount": 37000,
+      "note": "Martabak",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-14",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 320000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-15",
+      "type": "expense",
+      "category": "Air PDAM",
+      "amount": 157000,
+      "note": "Tagihan Air PDAM",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-15",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 23000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-15",
+      "type": "expense",
+      "category": "Food",
+      "amount": 80000,
+      "note": "Bakso",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-16",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 27000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-17",
+      "type": "expense",
+      "category": "Food",
+      "amount": 56500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-17",
+      "type": "expense",
+      "category": "Food",
+      "amount": 83000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-18",
+      "type": "expense",
+      "category": "Food",
+      "amount": 34500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-18",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 67000,
+      "note": "Belanja mingguan",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-18",
+      "type": "expense",
+      "category": "Food",
+      "amount": 32500,
+      "note": "Kopi pagi",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-19",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 145000,
+      "note": "Sayur dan buah",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-19",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 128000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-19",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-20",
+      "type": "expense",
+      "category": "Streaming",
+      "amount": 65000,
+      "note": "Tagihan Streaming",
+      "source": "demo:2026-11",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-11-20",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-20",
+      "type": "expense",
+      "category": "Food",
+      "amount": 67000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-21",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 79000,
+      "note": "Belanja mingguan",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-22",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 96000,
+      "note": "Sayur dan buah",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-22",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 20000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-23",
+      "type": "expense",
+      "category": "Food",
+      "amount": 69000,
+      "note": "Bakso",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-23",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 23000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 380000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "expense",
+      "category": "Food",
+      "amount": 40000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-25",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 130000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-25",
+      "type": "expense",
+      "category": "Food",
+      "amount": 39000,
+      "note": "Bakso",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-26",
+      "type": "expense",
+      "category": "Food",
+      "amount": 49000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-26",
+      "type": "expense",
+      "category": "Food",
+      "amount": 16000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-27",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 154000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-27",
+      "type": "expense",
+      "category": "Etc",
+      "amount": 81000,
+      "note": "Donasi",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-28",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 47000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-28",
+      "type": "expense",
+      "category": "Food",
+      "amount": 56500,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-29",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 43000,
+      "note": "Tol",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "expense",
+      "category": "Food",
+      "amount": 23500,
+      "note": "Makan siang",
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-11-30",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 16000,
+      "note": null,
+      "source": "demo:2026-11"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "income",
+      "category": "Gaji",
+      "amount": 10000000,
+      "note": "Gaji bulanan",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "income",
+      "category": "Bonus",
+      "amount": 1500000,
+      "note": "Bonus akhir tahun",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "expense",
+      "category": "Gym",
+      "amount": 250000,
+      "note": "Tagihan Gym",
+      "source": "demo:2026-12",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-12-01",
+      "type": "expense",
+      "category": "Food",
+      "amount": 28000,
+      "note": "Makan siang",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "saving",
+      "category": "Savings",
+      "amount": 1250000,
+      "note": "Setoran tabungan rutin",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "expense",
+      "category": "Food",
+      "amount": 47500,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "expense",
+      "category": "Food",
+      "amount": 81500,
+      "note": "Makan siang",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "expense",
+      "category": "Food",
+      "amount": 56000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 313000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-04",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 155000,
+      "note": "Nonton bioskop",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "expense",
+      "category": "Listrik",
+      "amount": 442000,
+      "note": "Tagihan Listrik",
+      "source": "demo:2026-12",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-12-05",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 47000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 34000,
+      "note": "Bensin",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "expense",
+      "category": "Groceries",
+      "amount": 121000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "Food",
+      "amount": 18000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "Food",
+      "amount": 36000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "Family",
+      "amount": 235000,
+      "note": "Kirim ke orang tua",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "Food",
+      "amount": 29000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "Home Essential",
+      "amount": 126000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "Food",
+      "amount": 21500,
+      "note": "Kopi pagi",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-09",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 15000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "expense",
+      "category": "Internet",
+      "amount": 330000,
+      "note": "Tagihan Internet",
+      "source": "demo:2026-12",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-12-10",
+      "type": "expense",
+      "category": "Food",
+      "amount": 29500,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 54000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 50000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-11",
+      "type": "expense",
+      "category": "Shopping",
+      "amount": 195000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "expense",
+      "category": "Cloud Storage",
+      "amount": 49000,
+      "note": "Tagihan Cloud Storage",
+      "source": "demo:2026-12",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 23000,
+      "note": "Sarapan bubur",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-12",
+      "type": "expense",
+      "category": "Food",
+      "amount": 20500,
+      "note": "Martabak",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84500,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-13",
+      "type": "expense",
+      "category": "Food",
+      "amount": 84000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-14",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 39000,
+      "note": "KRL",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "expense",
+      "category": "Air PDAM",
+      "amount": 144000,
+      "note": "Tagihan Air PDAM",
+      "source": "demo:2026-12",
+      "group": "Bills"
+    },
+    {
+      "date": "2026-12-15",
+      "type": "expense",
+      "category": "Food",
+      "amount": 71000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-16",
+      "type": "expense",
+      "category": "Food",
+      "amount": 79500,
+      "note": "Kopi pagi",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-17",
+      "type": "expense",
+      "category": "Food",
+      "amount": 36500,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-17",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 57000,
+      "note": "Ojol ke kantor",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 151000,
+      "note": null,
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "expense",
+      "category": "Entertain",
+      "amount": 74000,
+      "note": "Main futsal",
+      "source": "demo:2026-12"
+    },
+    {
+      "date": "2026-12-18",
+      "type": "expense",
+      "category": "Transport",
+      "amount": 34000,
+      "note": "Ojol ke kantor",
+      "source": "demo:2026-12"
+    }
+  ],
+  "day_notes": [
+    {
+      "date": "2026-09-01",
+      "note": "Gajian, langsung sisihkan tabungan"
+    },
+    {
+      "date": "2026-09-27",
+      "note": "Review pengeluaran mingguan"
+    },
+    {
+      "date": "2026-09-28",
+      "note": "Kerja dari rumah, hemat transport"
+    },
+    {
+      "date": "2026-10-01",
+      "note": "Gajian, langsung sisihkan tabungan"
+    },
+    {
+      "date": "2026-10-06",
+      "note": "Ada promo ongkir, beli kebutuhan rumah"
+    },
+    {
+      "date": "2026-10-11",
+      "note": "Hari tanpa jajan"
+    },
+    {
+      "date": "2026-10-12",
+      "note": "Kerja dari rumah, hemat transport"
+    },
+    {
+      "date": "2026-10-14",
+      "note": "Hari tanpa jajan"
+    },
+    {
+      "date": "2026-10-22",
+      "note": "Ada promo ongkir, beli kebutuhan rumah"
+    },
+    {
+      "date": "2026-11-01",
+      "note": "Gajian, langsung sisihkan tabungan"
+    },
+    {
+      "date": "2026-11-04",
+      "note": "Ada promo ongkir, beli kebutuhan rumah"
+    },
+    {
+      "date": "2026-11-07",
+      "note": "Makan malam bareng keluarga"
+    },
+    {
+      "date": "2026-11-20",
+      "note": "Target minggu ini: masak sendiri"
+    },
+    {
+      "date": "2026-11-21",
+      "note": "Servis motor, cek lagi bulan depan"
+    },
+    {
+      "date": "2026-11-24",
+      "note": "Hari tanpa jajan"
+    },
+    {
+      "date": "2026-12-01",
+      "note": "Gajian, langsung sisihkan tabungan"
+    },
+    {
+      "date": "2026-12-02",
+      "note": "Target minggu ini: masak sendiri"
+    },
+    {
+      "date": "2026-12-14",
+      "note": "Belanja bulanan di akhir pekan"
+    },
+    {
+      "date": "2026-12-18",
+      "note": "Cuaca hujan, pesan antar"
+    }
+  ],
+  "bills": [
+    {
+      "name": "Gym",
+      "amount": 250000,
+      "category": "Gym",
+      "group": "Bills",
+      "due_day": 1,
+      "recurrence": "monthly",
+      "active": true
+    },
+    {
+      "name": "Listrik",
+      "amount": 460000,
+      "category": "Listrik",
+      "group": "Bills",
+      "due_day": 5,
+      "recurrence": "monthly",
+      "active": true
+    },
+    {
+      "name": "Internet",
+      "amount": 330000,
+      "category": "Internet",
+      "group": "Bills",
+      "due_day": 10,
+      "recurrence": "monthly",
+      "active": true
+    },
+    {
+      "name": "Cloud Storage",
+      "amount": 49000,
+      "category": "Cloud Storage",
+      "group": "Bills",
+      "due_day": 12,
+      "recurrence": "monthly",
+      "active": true
+    },
+    {
+      "name": "Air PDAM",
+      "amount": 170000,
+      "category": "Air PDAM",
+      "group": "Bills",
+      "due_day": 15,
+      "recurrence": "monthly",
+      "active": true
+    },
+    {
+      "name": "Streaming",
+      "amount": 65000,
+      "category": "Streaming",
+      "group": "Bills",
+      "due_day": 20,
+      "recurrence": "monthly",
+      "active": true
+    }
+  ],
+  "budgets": []
+}
